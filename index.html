@@ -5,579 +5,612 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Clock" />
-  <title>World Clock</title>
+  <meta name="apple-mobile-web-app-title" content="World & Weather" />
+  <title>World Clock & Weather</title>
   <style>
     :root {
-      --ios-red: #ff3b30;
-      --ios-bg: #f7f7f7;
-      --ios-border: #d1d1d6;
-      --ios-text: #000000;
-      --ios-subtext: #8e8e93;
-      --map-bg: #36393f;
-      --map-land: #6c7078;
-      --map-night: rgba(18, 20, 24, 0.55);
+      --accent: #ff3b30;
+      --surface: #ffffff;
+      --surface-alt: #f2f3f7;
+      --hairline: #dfe1e6;
+      --ink: #111318;
+      --muted: #7c818c;
+      --map-backdrop: #23272f;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
-      background-color: var(--ios-bg);
-      color: var(--ios-text);
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
+      height: 100%;
+      width: 100%;
       overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: var(--surface-alt);
+      color: var(--ink);
     }
 
-    /* Navigation Bar */
-    .navbar {
-      height: 44px;
-      background: rgba(248, 248, 248, 0.94);
-      border-bottom: 1px solid var(--ios-border);
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* Top Header */
+    .topbar {
+      height: 46px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
+      padding: 0 14px;
       flex-shrink: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
-    .nav-btn {
-      color: var(--ios-red);
-      font-size: 17px;
+    .topbar-btn {
       background: none;
       border: none;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 500;
       cursor: pointer;
-      padding: 4px 8px;
+      padding: 6px;
+      min-width: 52px;
+      text-align: left;
     }
 
-    .nav-btn.plus {
-      font-size: 26px;
+    .topbar-btn.add {
+      text-align: right;
+      font-size: 25px;
       font-weight: 300;
       line-height: 1;
     }
 
-    .nav-title {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.3px;
+    .topbar-center {
+      text-align: center;
+      line-height: 1.15;
     }
 
-    /* Main Content Container */
-    .tab-content {
-      flex: 1;
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .topbar-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Views */
+    .view {
       display: none;
+      flex: 1;
       flex-direction: column;
+      min-height: 0;
       overflow: hidden;
     }
 
-    .tab-content.active {
+    .view.active {
       display: flex;
     }
 
-    /* World Clock Grid (Top Half) */
-    .clocks-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      background: #ffffff;
-      border-bottom: 1px solid var(--ios-border);
-      flex: 1.05;
+    /* Clock Strip / Grid */
+    .clock-stage {
+      flex: 1.1;
       min-height: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      overflow-y: auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      align-content: start;
     }
 
-    .clock-cell {
-      border-right: 1px solid #e5e5ea;
-      border-bottom: 1px solid #e5e5ea;
+    .dial-card {
+      background: #fafafa;
+      border: 1px solid #eceef2;
+      border-radius: 12px;
+      padding: 10px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 8px 6px;
       position: relative;
     }
 
-    .clock-cell:nth-child(3n) {
-      border-right: none;
-    }
-
-    .clock-cell:nth-child(n+4) {
-      border-bottom: none;
-    }
-
-    .delete-badge {
+    .remove-chip {
       display: none;
       position: absolute;
-      top: 10px;
-      left: 10px;
+      top: 8px;
+      left: 8px;
       width: 22px;
       height: 22px;
-      border-radius: 50%;
-      background: var(--ios-red);
-      color: white;
-      font-weight: bold;
-      font-size: 16px;
-      line-height: 20px;
-      text-align: center;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      line-height: 1;
       cursor: pointer;
-      z-index: 5;
     }
 
-    .editing .delete-badge {
+    .editing .remove-chip {
       display: block;
     }
 
-    .analog-wrapper {
-      width: min(145px, 18vh);
-      height: min(145px, 18vh);
-      margin-bottom: 8px;
+    .dial-svg-box {
+      width: 116px;
+      height: 116px;
+      margin-bottom: 6px;
     }
 
-    .analog-wrapper svg {
+    .dial-svg-box svg {
       width: 100%;
       height: 100%;
-      display: block;
     }
 
-    .city-label {
-      font-size: 19px;
-      font-weight: 400;
-      letter-spacing: -0.3px;
+    .dial-city {
+      font-size: 16px;
+      font-weight: 600;
       margin-bottom: 2px;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 90%;
     }
 
-    .offset-label {
-      font-size: 12px;
-      color: var(--ios-subtext);
-      text-align: center;
+    .dial-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
-    /* World Map (Bottom Half) */
-    .map-container {
+    /* Map Pane using map.png */
+    .map-pane {
       flex: 1;
-      background-color: var(--map-bg);
-      position: relative;
-      overflow: hidden;
       min-height: 0;
+      position: relative;
+      background: var(--map-backdrop);
+      overflow: hidden;
     }
 
-    .page-dots {
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-      z-index: 10;
-    }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.35);
-    }
-
-    .dot.active {
-      background: #ffffff;
-    }
-
-    #world-map-svg {
+    .map-img {
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
-    /* Map City Pins */
-    .map-pin {
+    .map-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .pins-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .weather-pin {
       position: absolute;
       transform: translate(-50%, -50%);
-      color: #ffffff;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
       gap: 5px;
-      pointer-events: none;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .pin-text {
+    .weather-pin-info {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      line-height: 1.1;
+      line-height: 1.08;
     }
 
-    .pin-time {
-      font-size: 11px;
-      font-weight: 500;
-      opacity: 0.95;
-    }
-
-    .pin-city {
-      font-size: 13px;
+    .weather-pin-city {
+      font-size: 12px;
       font-weight: 600;
     }
 
-    .pin-temp {
-      font-size: 11px;
-      font-weight: 400;
-      opacity: 0.95;
+    .weather-pin-sub {
+      font-size: 10px;
+      opacity: 0.92;
     }
 
-    .pin-icon {
+    .weather-pin-img {
       width: 22px;
       height: 22px;
       object-fit: contain;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
     }
 
-    .twc-badge {
+    .unit-pill {
       position: absolute;
-      bottom: 8px;
+      top: 10px;
       right: 10px;
-      background: rgba(255, 255, 255, 0.9);
-      color: #1c3f94;
-      font-size: 7px;
-      font-weight: 800;
-      line-height: 1.05;
-      padding: 3px 4px;
-      border-radius: 2px;
-      text-align: left;
-      pointer-events: none;
+      z-index: 15;
+      background: rgba(17, 19, 24, 0.72);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    /* Bottom Tab Bar */
-    .tabbar {
-      height: 49px;
-      background: rgba(248, 248, 248, 0.96);
-      border-top: 1px solid var(--ios-border);
+    /* Bottom Tabs */
+    .bottom-nav {
+      height: 50px;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--hairline);
       display: flex;
       justify-content: space-around;
       align-items: center;
       flex-shrink: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
-    .tab-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--ios-subtext);
+    .nav-tab {
+      background: none;
+      border: none;
+      color: var(--muted);
       font-size: 10px;
-      cursor: pointer;
-      width: 80px;
-      height: 100%;
-    }
-
-    .tab-item.active {
-      color: var(--ios-red);
-    }
-
-    .tab-item svg {
-      width: 24px;
-      height: 24px;
-      margin-bottom: 2px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.5;
-    }
-
-    /* Add City Modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.4);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: #ffffff;
-      width: 340px;
-      max-height: 75vh;
-      border-radius: 12px;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 12px;
     }
 
-    .modal-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--ios-border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .nav-tab.active {
+      color: var(--accent);
       font-weight: 600;
     }
 
-    .city-list {
-      overflow-y: auto;
-      padding: 0;
-      margin: 0;
-      list-style: none;
+    .nav-tab svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
     }
 
-    .city-list li {
-      padding: 12px 16px;
-      border-bottom: 1px solid #efeff4;
-      cursor: pointer;
+    /* City Picker Modal */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-box {
+      width: 100%;
+      max-width: 390px;
+      max-height: 78vh;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .drawer-top {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    .search-wrap {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--hairline);
+      background: #f9fafb;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d5d8de;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .drawer-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+    }
+
+    .drawer-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f0f1f4;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 14px;
     }
 
-    .city-list li:hover {
-      background: #f2f2f7;
+    .drawer-item:hover {
+      background: #f4f6fa;
     }
 
-    /* Secondary Tabs (Alarm, Stopwatch, Timer) */
-    .utility-pane {
+    .drawer-region {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Tools View */
+    .tools-center {
       flex: 1;
+      background: var(--surface);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #ffffff;
       padding: 24px;
+      text-align: center;
     }
 
-    .big-readout {
-      font-size: 72px;
+    .timer-digits {
+      font-size: 64px;
       font-weight: 200;
       font-variant-numeric: tabular-nums;
-      margin-bottom: 32px;
+      margin-bottom: 24px;
     }
 
-    .circle-btns {
+    .action-row {
       display: flex;
-      gap: 48px;
+      gap: 28px;
     }
 
-    .ios-circle-btn {
-      width: 80px;
-      height: 80px;
+    .round-control {
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
-      border: 1px solid var(--ios-border);
-      background: #ffffff;
-      font-size: 16px;
+      border: 1.5px solid #cfd3dc;
+      background: #fff;
+      font-size: 15px;
       cursor: pointer;
     }
 
-    .ios-circle-btn.start {
-      color: #4cd964;
-      border-color: #4cd964;
+    .round-control.go {
+      color: #28a745;
+      border-color: #28a745;
     }
 
-    .ios-circle-btn.stop {
-      color: var(--ios-red);
-      border-color: var(--ios-red);
-    }
-
-    @media (max-width: 650px) {
-      .clocks-grid {
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: repeat(3, 1fr);
-      }
-      .clock-cell:nth-child(3n) { border-right: 1px solid #e5e5ea; }
-      .clock-cell:nth-child(2n) { border-right: none; }
-      .analog-wrapper { width: 95px; height: 95px; }
-      .city-label { font-size: 15px; }
+    .round-control.halt {
+      color: var(--accent);
+      border-color: var(--accent);
     }
   </style>
 </head>
 <body>
-
-  <!-- Top Navigation Bar -->
-  <div class="navbar">
-    <button class="nav-btn" id="edit-btn">Edit</button>
-    <div class="nav-title" id="nav-title">World Clock</div>
-    <button class="nav-btn plus" id="add-btn">+</button>
-  </div>
-
-  <!-- TAB 1: WORLD CLOCK -->
-  <div class="tab-content active" id="tab-world">
-    <div class="clocks-grid" id="clocks-grid"></div>
-
-    <div class="map-container" id="map-container">
-      <div class="page-dots">
-        <div class="dot active"></div>
-        <div class="dot"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="topbar-btn" id="btn-edit">Edit</button>
+      <div class="topbar-center">
+        <div class="topbar-title" id="view-title">World Clock</div>
+        <div class="topbar-sub" id="local-clock-sub"></div>
       </div>
+      <button class="topbar-btn add" id="btn-add">+</button>
+    </header>
 
-      <!-- World Map + Timezone Lines + Day/Night Terminator -->
-      <svg id="world-map-svg" viewBox="0 0 1000 420" preserveAspectRatio="none">
-        <defs>
-          <!-- Simplified Continents Silhouette -->
-          <g id="continents">
-            <!-- North America -->
-            <path d="M95,70 L165,55 L235,62 L285,95 L265,135 L230,155 L210,190 L225,215 L195,210 L165,175 L135,140 L105,115 Z" />
-            <!-- Greenland -->
-            <path d="M300,35 L365,30 L355,75 L310,80 Z" />
-            <!-- South America -->
-            <path d="M240,225 L295,235 L335,275 L315,335 L280,390 L260,385 L255,315 L235,265 Z" />
-            <!-- Europe -->
-            <path d="M445,70 L535,55 L565,95 L535,135 L475,140 L445,120 Z" />
-            <!-- UK & Ireland -->
-            <path d="M432,95 L444,95 L444,112 L432,112 Z" />
-            <!-- Africa -->
-            <path d="M445,155 L530,155 L575,205 L565,275 L525,340 L495,335 L480,260 L440,220 Z" />
-            <!-- Asia -->
-            <path d="M565,65 L765,55 L865,85 L845,145 L795,185 L735,215 L675,210 L635,185 L580,175 L560,135 Z" />
-            <!-- Japan -->
-            <path d="M845,135 L860,135 L855,160 L840,160 Z" />
-            <!-- Indonesia / SE Asia Islands -->
-            <path d="M735,225 L815,230 L810,250 L735,245 Z" />
-            <!-- Australia -->
-            <path d="M765,275 L855,275 L865,330 L815,350 L765,330 Z" />
-            <!-- New Zealand -->
-            <path d="M895,345 L912,345 L905,370 L890,370 Z" />
-          </g>
-        </defs>
+    <!-- World Clock + Map View -->
+    <main class="view active" id="view-world">
+      <section class="clock-stage" id="clock-stage"></section>
 
-        <!-- Vertical Timezone Grid Lines -->
-        <g id="tz-lines" stroke="rgba(255,255,255,0.08)" stroke-width="1"></g>
+      <section class="map-pane" id="map-pane">
+        <!-- Uses your uploaded map.png -->
+        <img class="map-img" id="world-map-img" src="./map.png" alt="World Clock Map" />
 
-        <!-- Base Landmasses -->
-        <use href="#continents" fill="#686c73" />
+        <svg class="map-overlay-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+          <g id="hour-grid" stroke="rgba(255,255,255,0.12)" stroke-width="1"></g>
+          <path id="solar-night" fill="rgba(10, 13, 20, 0.45)"></path>
+        </svg>
 
-        <!-- Solar Terminator / Night Overlay -->
-        <path id="night-overlay" fill="rgba(16, 18, 22, 0.55)" />
-      </svg>
+        <div class="pins-container" id="pins-container"></div>
+        <button class="unit-pill" id="unit-toggle" title="Toggle °F / °C">°F</button>
+      </section>
+    </main>
 
-      <!-- Dynamic City Weather Pins Overlay -->
-      <div id="map-pins-layer"></div>
-
-      <div class="twc-badge">The<br>Weather<br>Channel</div>
-    </div>
-  </div>
-
-  <!-- TAB 2: ALARM -->
-  <div class="tab-content" id="tab-alarm">
-    <div class="utility-pane">
-      <div style="font-size: 22px; color: #8e8e93;">No Alarms Set</div>
-      <div style="font-size: 14px; color: #aeaeb2; margin-top: 8px;">Tap + in World Clock to manage cities</div>
-    </div>
-  </div>
-
-  <!-- TAB 3: STOPWATCH -->
-  <div class="tab-content" id="tab-stopwatch">
-    <div class="utility-pane">
-      <div class="big-readout" id="sw-display">00:00.00</div>
-      <div class="circle-btns">
-        <button class="ios-circle-btn" id="sw-reset">Reset</button>
-        <button class="ios-circle-btn start" id="sw-toggle">Start</button>
+    <!-- Alarm View -->
+    <section class="view" id="view-alarm">
+      <div class="tools-center">
+        <div style="font-size: 20px; font-weight: 500;">Alarms</div>
+        <div style="font-size: 13px; color: var(--muted); margin-top: 6px;">
+          Manage world cities with + and Edit in World Clock.
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- TAB 4: TIMER -->
-  <div class="tab-content" id="tab-timer">
-    <div class="utility-pane">
-      <div class="big-readout" id="tm-display">05:00</div>
-      <div class="circle-btns">
-        <button class="ios-circle-btn" id="tm-reset">Cancel</button>
-        <button class="ios-circle-btn start" id="tm-toggle">Start</button>
+    <!-- Stopwatch View -->
+    <section class="view" id="view-stopwatch">
+      <div class="tools-center">
+        <div class="timer-digits" id="sw-readout">00:00.00</div>
+        <div class="action-row">
+          <button class="round-control" id="sw-clear">Reset</button>
+          <button class="round-control go" id="sw-start">Start</button>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- Bottom iOS 9 Tab Bar -->
-  <div class="tabbar">
-    <div class="tab-item active" data-tab="world" data-title="World Clock">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <ellipse cx="12" cy="12" rx="4" ry="9" />
-        <line x1="3" y1="12" x2="21" y2="12" />
-      </svg>
-      <span>World Clock</span>
-    </div>
-    <div class="tab-item" data-tab="alarm" data-title="Alarm">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="13" r="8" />
-        <polyline points="12 9 12 13 15 15" />
-        <path d="M5 3L2 6M22 6l-3-3" />
-      </svg>
-      <span>Alarm</span>
-    </div>
-    <div class="tab-item" data-tab="stopwatch" data-title="Stopwatch">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="13" r="8" />
-        <line x1="12" y1="13" x2="12" y2="9" />
-        <line x1="9" y1="2" x2="15" y2="2" />
-      </svg>
-      <span>Stopwatch</span>
-    </div>
-    <div class="tab-item" data-tab="timer" data-title="Timer">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <polyline points="12 7 12 12 16 12" />
-      </svg>
-      <span>Timer</span>
-    </div>
-  </div>
-
-  <!-- Add City Modal -->
-  <div class="modal-overlay" id="city-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span>Choose a City</span>
-        <button class="nav-btn" id="close-modal">Cancel</button>
+    <!-- Timer View -->
+    <section class="view" id="view-timer">
+      <div class="tools-center">
+        <div class="timer-digits" id="tm-readout">05:00</div>
+        <div class="action-row">
+          <button class="round-control" id="tm-clear">Reset</button>
+          <button class="round-control go" id="tm-start">Start</button>
+        </div>
       </div>
-      <ul class="city-list" id="available-cities"></ul>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-tab active" data-view="world" data-label="World Clock">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+        </svg>
+        <span>World Clock</span>
+      </button>
+      <button class="nav-tab" data-view="alarm" data-label="Alarm">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="13" r="8" />
+          <polyline points="12 9 12 13 15 15" />
+          <path d="M5 3L2 6M22 6l-3-3" />
+        </svg>
+        <span>Alarm</span>
+      </button>
+      <button class="nav-tab" data-view="stopwatch" data-label="Stopwatch">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="13" r="8" />
+          <line x1="12" y1="13" x2="12" y2="9" />
+          <line x1="9" y1="2" x2="15" y2="2" />
+        </svg>
+        <span>Stopwatch</span>
+      </button>
+      <button class="nav-tab" data-view="timer" data-label="Timer">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 16 12" />
+        </svg>
+        <span>Timer</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- City Picker Modal -->
+  <div class="drawer-backdrop" id="city-drawer">
+    <div class="drawer-box">
+      <div class="drawer-top">
+        <span>Add a City</span>
+        <button class="topbar-btn" style="text-align:right;min-width:auto;" id="close-drawer">Done</button>
+      </div>
+      <div class="search-wrap">
+        <input class="search-input" type="text" id="city-search" placeholder="Search 45+ cities..." />
+      </div>
+      <ul class="drawer-list" id="city-results"></ul>
     </div>
   </div>
 
   <script>
-    // Point directly to your GitHub PNGs (change to "./" once uploaded to this repo)
-    const ICON_BASE_URL = "https://raw.githubusercontent.com/twcfan07-netizen/Bubba-Weather/main/";
+    // Change to "./" once your weather PNGs are uploaded to this same repository
+    const ICON_BASE = "https://raw.githubusercontent.com/twcfan07-netizen/Bubba-Weather/main/";
 
-    // Preset world cities with coordinates for Open-Meteo & Equirectangular map placement
-    const CITY_CATALOG = [
-      { id: "nyc", name: "New York", tz: "America/New_York", lat: 40.71, lon: -74.01 },
-      { id: "par", name: "Paris", tz: "Europe/Paris", lat: 48.85, lon: 2.35 },
-      { id: "tyo", name: "Tokyo", tz: "Asia/Tokyo", lat: 35.68, lon: 139.69 },
-      { id: "dxb", name: "Abu Dhabi", tz: "Asia/Dubai", lat: 24.45, lon: 54.37 },
-      { id: "lon", name: "London", tz: "Europe/London", lat: 51.51, lon: -0.13 },
-      { id: "mel", name: "Melbourne", tz: "Australia/Melbourne", lat: -37.81, lon: 144.96 },
-      { id: "clt", name: "Charlotte", tz: "America/New_York", lat: 35.23, lon: -80.84 },
-      { id: "lax", name: "Los Angeles", tz: "America/Los_Angeles", lat: 34.05, lon: -118.24 },
-      { id: "syd", name: "Sydney", tz: "Australia/Sydney", lat: -33.87, lon: 151.21 },
-      { id: "hkg", name: "Hong Kong", tz: "Asia/Hong_Kong", lat: 22.32, lon: 114.17 },
-      { id: "gru", name: "São Paulo", tz: "America/Sao_Paulo", lat: -23.55, lon: -46.63 },
-      { id: "cai", name: "Cairo", tz: "Africa/Cairo", lat: 30.04, lon: 31.24 }
+    // Fallback to map.png if ./map.png isn't found in root yet
+    const mapImgEl = document.getElementById("world-map-img");
+    mapImgEl.onerror = () => {
+      mapImgEl.src = "https://raw.githubusercontent.com/twcfan07-netizen/Bubba-Weather/main/map.png";
+    };
+
+    const CITIES = [
+      // North America
+      { id: "nyc", name: "New York", region: "North America", tz: "America/New_York", lat: 40.71, lon: -74.01 },
+      { id: "clt", name: "Charlotte", region: "North America", tz: "America/New_York", lat: 35.23, lon: -80.84 },
+      { id: "atl", name: "Atlanta", region: "North America", tz: "America/New_York", lat: 33.75, lon: -84.39 },
+      { id: "mia", name: "Miami", region: "North America", tz: "America/New_York", lat: 25.76, lon: -80.19 },
+      { id: "was", name: "Washington, D.C.", region: "North America", tz: "America/New_York", lat: 38.91, lon: -77.04 },
+      { id: "bos", name: "Boston", region: "North America", tz: "America/New_York", lat: 42.36, lon: -71.06 },
+      { id: "yyz", name: "Toronto", region: "North America", tz: "America/Toronto", lat: 43.65, lon: -79.38 },
+      { id: "ord", name: "Chicago", region: "North America", tz: "America/Chicago", lat: 41.88, lon: -87.63 },
+      { id: "dfw", name: "Dallas", region: "North America", tz: "America/Chicago", lat: 32.78, lon: -96.80 },
+      { id: "iah", name: "Houston", region: "North America", tz: "America/Chicago", lat: 29.76, lon: -95.37 },
+      { id: "den", name: "Denver", region: "North America", tz: "America/Denver", lat: 39.74, lon: -104.99 },
+      { id: "phx", name: "Phoenix", region: "North America", tz: "America/Phoenix", lat: 33.45, lon: -112.07 },
+      { id: "lax", name: "Los Angeles", region: "North America", tz: "America/Los_Angeles", lat: 34.05, lon: -118.24 },
+      { id: "sfo", name: "San Francisco", region: "North America", tz: "America/Los_Angeles", lat: 37.77, lon: -122.42 },
+      { id: "sea", name: "Seattle", region: "North America", tz: "America/Los_Angeles", lat: 47.61, lon: -122.33 },
+      { id: "yvr", name: "Vancouver", region: "North America", tz: "America/Vancouver", lat: 49.28, lon: -123.12 },
+      { id: "anc", name: "Anchorage", region: "North America", tz: "America/Anchorage", lat: 61.22, lon: -149.90 },
+      { id: "hnl", name: "Honolulu", region: "North America", tz: "Pacific/Honolulu", lat: 21.31, lon: -157.86 },
+      { id: "mex", name: "Mexico City", region: "North America", tz: "America/Mexico_City", lat: 19.43, lon: -99.13 },
+
+      // South America & Caribbean
+      { id: "hav", name: "Havana", region: "Caribbean", tz: "America/Havana", lat: 23.11, lon: -82.37 },
+      { id: "sju", name: "San Juan", region: "Caribbean", tz: "America/Puerto_Rico", lat: 18.47, lon: -66.11 },
+      { id: "bog", name: "Bogotá", region: "South America", tz: "America/Bogota", lat: 4.71, lon: -74.07 },
+      { id: "lim", name: "Lima", region: "South America", tz: "America/Lima", lat: -12.05, lon: -77.04 },
+      { id: "scl", name: "Santiago", region: "South America", tz: "America/Santiago", lat: -33.45, lon: -70.67 },
+      { id: "bue", name: "Buenos Aires", region: "South America", tz: "America/Argentina/Buenos_Aires", lat: -34.60, lon: -58.38 },
+      { id: "gru", name: "São Paulo", region: "South America", tz: "America/Sao_Paulo", lat: -23.55, lon: -46.63 },
+      { id: "rio", name: "Rio de Janeiro", region: "South America", tz: "America/Sao_Paulo", lat: -22.91, lon: -43.17 },
+
+      // Europe
+      { id: "lon", name: "London", region: "Europe", tz: "Europe/London", lat: 51.51, lon: -0.13 },
+      { id: "dub", name: "Dublin", region: "Europe", tz: "Europe/Dublin", lat: 53.35, lon: -6.26 },
+      { id: "lis", name: "Lisbon", region: "Europe", tz: "Europe/Lisbon", lat: 38.72, lon: -9.14 },
+      { id: "mad", name: "Madrid", region: "Europe", tz: "Europe/Madrid", lat: 40.42, lon: -3.70 },
+      { id: "par", name: "Paris", region: "Europe", tz: "Europe/Paris", lat: 48.85, lon: 2.35 },
+      { id: "rom", name: "Rome", region: "Europe", tz: "Europe/Rome", lat: 41.90, lon: 12.50 },
+      { id: "ber", name: "Berlin", region: "Europe", tz: "Europe/Berlin", lat: 52.52, lon: 13.41 },
+      { id: "ams", name: "Amsterdam", region: "Europe", tz: "Europe/Amsterdam", lat: 52.37, lon: 4.90 },
+      { id: "zrh", name: "Zurich", region: "Europe", tz: "Europe/Zurich", lat: 47.38, lon: 8.54 },
+      { id: "arn", name: "Stockholm", region: "Europe", tz: "Europe/Stockholm", lat: 59.33, lon: 18.07 },
+      { id: "ist", name: "Istanbul", region: "Europe / Asia", tz: "Europe/Istanbul", lat: 41.01, lon: 28.98 },
+
+      // Africa & Middle East
+      { id: "cai", name: "Cairo", region: "Africa", tz: "Africa/Cairo", lat: 30.04, lon: 31.24 },
+      { id: "jnb", name: "Johannesburg", region: "Africa", tz: "Africa/Johannesburg", lat: -26.20, lon: 28.05 },
+      { id: "los", name: "Lagos", region: "Africa", tz: "Africa/Lagos", lat: 6.52, lon: 3.38 },
+      { id: "nbo", name: "Nairobi", region: "Africa", tz: "Africa/Nairobi", lat: -1.29, lon: 36.82 },
+      { id: "dxb", name: "Abu Dhabi", region: "Middle East", tz: "Asia/Dubai", lat: 24.45, lon: 54.37 },
+      { id: "doh", name: "Doha", region: "Middle East", tz: "Asia/Qatar", lat: 25.29, lon: 51.53 },
+      { id: "ruh", name: "Riyadh", region: "Middle East", tz: "Asia/Riyadh", lat: 24.71, lon: 46.68 },
+
+      // Asia & Oceania
+      { id: "bom", name: "Mumbai", region: "Asia", tz: "Asia/Kolkata", lat: 19.08, lon: 72.88 },
+      { id: "del", name: "New Delhi", region: "Asia", tz: "Asia/Kolkata", lat: 28.61, lon: 77.21 },
+      { id: "bkk", name: "Bangkok", region: "Asia", tz: "Asia/Bangkok", lat: 13.76, lon: 100.50 },
+      { id: "sin", name: "Singapore", region: "Asia", tz: "Asia/Singapore", lat: 1.35, lon: 103.82 },
+      { id: "hkg", name: "Hong Kong", region: "Asia", tz: "Asia/Hong_Kong", lat: 22.32, lon: 114.17 },
+      { id: "tpe", name: "Taipei", region: "Asia", tz: "Asia/Taipei", lat: 25.03, lon: 121.57 },
+      { id: "icn", name: "Seoul", region: "Asia", tz: "Asia/Seoul", lat: 37.57, lon: 126.98 },
+      { id: "tyo", name: "Tokyo", region: "Asia", tz: "Asia/Tokyo", lat: 35.68, lon: 139.69 },
+      { id: "per", name: "Perth", region: "Oceania", tz: "Australia/Perth", lat: -31.95, lon: 115.86 },
+      { id: "mel", name: "Melbourne", region: "Oceania", tz: "Australia/Melbourne", lat: -37.81, lon: 144.96 },
+      { id: "syd", name: "Sydney", region: "Oceania", tz: "Australia/Sydney", lat: -33.87, lon: 151.21 },
+      { id: "akl", name: "Auckland", region: "Oceania", tz: "Pacific/Auckland", lat: -36.85, lon: 174.76 }
     ];
 
-    // Default 6 cities matching the iOS 9 iPad layout
-    let activeCityIds = JSON.parse(localStorage.getItem("ios9_clock_cities")) || [
+    let selectedIds = JSON.parse(localStorage.getItem("ww_selected_cities")) || [
       "nyc", "par", "tyo", "dxb", "lon", "mel"
     ];
+    let useFahrenheit = JSON.parse(localStorage.getItem("ww_use_f") ?? "true");
+    let weatherMap = {};
+    let editMode = false;
 
-    let weatherCache = {};
-    let isEditing = false;
-
-    // Map WMO Weather Codes to your exact PNG filenames from your repository
-    function mapWmoToPng(code, isDay) {
+    function resolvePng(code, isDay) {
       if (code === 0) return isDay ? "sunny.png" : "clear.png";
       if (code === 1) return isDay ? "mostly sunny.png" : "mostly clear.png";
       if (code === 2) return isDay ? "partly cloudy.png" : "Partly Cloudy.png";
@@ -597,211 +630,191 @@
       return isDay ? "partly cloudy.png" : "clear.png";
     }
 
-    // Fetch live temperature + WMO code from Open-Meteo (free, no API key)
-    async function refreshWeather() {
-      const activeCities = activeCityIds
-        .map(id => CITY_CATALOG.find(c => c.id === id))
-        .filter(Boolean);
+    function formatTemp(tempC) {
+      const val = useFahrenheit ? Math.round((tempC * 9) / 5 + 32) : Math.round(tempC);
+      return `${val}°${useFahrenheit ? "F" : "C"}`;
+    }
 
-      for (const city of activeCities) {
+    async function fetchAllWeather() {
+      const list = selectedIds.map(id => CITIES.find(c => c.id === id)).filter(Boolean);
+      for (const city of list) {
         try {
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,is_day,weather_code&temperature_unit=celsius`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (data && data.current) {
-            weatherCache[city.id] = {
-              temp: Math.round(data.current.temperature_2m),
-              isDay: data.current.is_day === 1,
-              code: data.current.weather_code
+          const r = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,is_day,weather_code&temperature_unit=celsius`
+          );
+          const json = await r.json();
+          if (json.current) {
+            weatherMap[city.id] = {
+              tempC: json.current.temperature_2m,
+              isDay: json.current.is_day === 1,
+              code: json.current.weather_code
             };
           }
-        } catch (err) {
-          console.warn("Weather fetch skipped for", city.name);
-        }
+        } catch (_) {}
       }
-      renderMapPins();
+      drawPins();
     }
 
-    // Build vertical timezone lines
-    function initTimezoneGrid() {
-      const g = document.getElementById("tz-lines");
-      for (let i = 1; i < 24; i++) {
-        const x = (i / 24) * 1000;
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", x);
-        line.setAttribute("y1", 0);
-        line.setAttribute("x2", x);
-        line.setAttribute("y2", 420);
-        g.appendChild(line);
+    function buildHourLines() {
+      const grp = document.getElementById("hour-grid");
+      for (let h = 1; h < 24; h++) {
+        const x = (h / 24) * 1000;
+        const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        ln.setAttribute("x1", x);
+        ln.setAttribute("y1", 0);
+        ln.setAttribute("x2", x);
+        ln.setAttribute("y2", 500);
+        grp.appendChild(ln);
       }
     }
 
-    // Calculate approximate solar terminator curve for the world map
-    function updateDayNightTerminator(now) {
-      const startOfYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 0));
-      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
-      const declination = 23.44 * Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81)) * (Math.PI / 180);
-      const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60;
-      const subSolarLon = (12 - utcHours) * 15;
+    function updateSolarOverlay(now) {
+      const start = new Date(Date.UTC(now.getUTCFullYear(), 0, 0));
+      const doy = Math.floor((now - start) / 86400000);
+      const decl = 23.44 * Math.sin(((2 * Math.PI) / 365) * (doy - 81)) * (Math.PI / 180);
+      const utcH = now.getUTCHours() + now.getUTCMinutes() / 60;
+      const subLon = (12 - utcH) * 15;
 
-      let points = [];
+      const pts = [];
       for (let x = 0; x <= 1000; x += 10) {
         const lon = (x / 1000) * 360 - 180;
-        const hourAngle = (lon - subSolarLon) * (Math.PI / 180);
-        const latRad = Math.atan(-Math.cos(hourAngle) / Math.tan(declination || 0.001));
-        const lat = latRad * (180 / Math.PI);
-        const y = ((90 - lat) / 180) * 420;
-        points.push(`${x},${y.toFixed(1)}`);
+        const ha = (lon - subLon) * (Math.PI / 180);
+        const lat = Math.atan(-Math.cos(ha) / Math.tan(decl || 0.001)) * (180 / Math.PI);
+        const y = ((90 - lat) / 180) * 500;
+        pts.push(`${x},${y.toFixed(1)}`);
       }
-
-      const nightIsNorth = declination < 0;
-      const edgeY = nightIsNorth ? 0 : 420;
-      const d = `M 0,${edgeY} L ${points.join(" L ")} L 1000,${edgeY} Z`;
-      document.getElementById("night-overlay").setAttribute("d", d);
+      const northNight = decl < 0 ? 0 : 500;
+      document.getElementById("solar-night").setAttribute(
+        "d",
+        `M 0,${northNight} L ${pts.join(" L ")} L 1000,${northNight} Z`
+      );
     }
 
-    // Generate clean iOS 9 Analog Clock SVG (White face 6AM-6PM, Black face 6PM-6AM)
-    function createAnalogClockSVG(isNight) {
-      const bg = isNight ? "#111111" : "#ffffff";
-      const fg = isNight ? "#ffffff" : "#000000";
-      const border = isNight ? "#111111" : "#dcdce0";
+    function makeDialSvg(night) {
+      const face = night ? "#14161b" : "#ffffff";
+      const ink = night ? "#f5f6f8" : "#111318";
+      const rim = night ? "#2b2f38" : "#d9dce2";
 
-      let numbers = "";
+      let ticks = "";
       for (let n = 1; n <= 12; n++) {
-        const angle = (n * 30 - 90) * (Math.PI / 180);
-        const r = 74;
-        const x = 100 + r * Math.cos(angle);
-        const y = 100 + r * Math.sin(angle);
-        numbers += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${fg}" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">${n}</text>`;
+        const rad = ((n * 30 - 90) * Math.PI) / 180;
+        const x = 100 + 75 * Math.cos(rad);
+        const y = 100 + 75 * Math.sin(rad);
+        ticks += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${ink}" font-size="16" font-weight="500" text-anchor="middle" dominant-baseline="central">${n}</text>`;
       }
 
       return `
         <svg viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="96" fill="${bg}" stroke="${border}" stroke-width="1.5" />
-          ${numbers}
-          <line class="hand-hour" x1="100" y1="100" x2="100" y2="48" stroke="${fg}" stroke-width="5" stroke-linecap="round" />
-          <line class="hand-min" x1="100" y1="100" x2="100" y2="24" stroke="${fg}" stroke-width="3.2" stroke-linecap="round" />
-          <circle cx="100" cy="100" r="4" fill="${fg}" />
-          <line class="hand-sec" x1="100" y1="118" x2="100" y2="18" stroke="#ff3b30" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="100" cy="100" r="95" fill="${face}" stroke="${rim}" stroke-width="2" />
+          ${ticks}
+          <line class="h-hand" x1="100" y1="100" x2="100" y2="50" stroke="${ink}" stroke-width="5" stroke-linecap="round" />
+          <line class="m-hand" x1="100" y1="100" x2="100" y2="26" stroke="${ink}" stroke-width="3" stroke-linecap="round" />
+          <circle cx="100" cy="100" r="4" fill="${ink}" />
+          <line class="s-hand" x1="100" y1="116" x2="100" y2="20" stroke="#ff3b30" stroke-width="1.6" stroke-linecap="round" />
           <circle cx="100" cy="100" r="2.2" fill="#ff3b30" />
         </svg>
       `;
     }
 
-    // Calculate relative day and hour offset compared to user's local device time
-    function getRelativeSubtitle(now, timeZone) {
-      const localParts = new Intl.DateTimeFormat("en-US", {
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hour12: false
+    function diffText(now, tz) {
+      const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const fmt = zone => new Intl.DateTimeFormat("en-US", {
+        timeZone: zone, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hour12: false
       }).formatToParts(now);
 
-      const targetParts = new Intl.DateTimeFormat("en-US", {
-        timeZone,
-        year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hour12: false
-      }).formatToParts(now);
+      const get = (parts, k) => parseInt(parts.find(p => p.type === k).value, 10);
+      const a = fmt(localTz), b = fmt(tz);
+      const tA = Date.UTC(get(a, "year"), get(a, "month") - 1, get(a, "day"), get(a, "hour") % 24, get(a, "minute"));
+      const tB = Date.UTC(get(b, "year"), get(b, "month") - 1, get(b, "day"), get(b, "hour") % 24, get(b, "minute"));
+      const hrs = Math.round((tB - tA) / 3600000);
 
-      const getVal = (parts, type) => parseInt(parts.find(p => p.type === type).value, 10);
-      const localDate = Date.UTC(getVal(localParts, "year"), getVal(localParts, "month") - 1, getVal(localParts, "day"), getVal(localParts, "hour") % 24, getVal(localParts, "minute"));
-      const targetDate = Date.UTC(getVal(targetParts, "year"), getVal(targetParts, "month") - 1, getVal(targetParts, "day"), getVal(targetParts, "hour") % 24, getVal(targetParts, "minute"));
+      let dayPrefix = "Today";
+      if (tB > tA && get(b, "day") !== get(a, "day")) dayPrefix = "Tomorrow";
+      if (tB < tA && get(b, "day") !== get(a, "day")) dayPrefix = "Yesterday";
 
-      const diffHours = Math.round((targetDate - localDate) / 3600000);
-      const localDay = getVal(localParts, "day");
-      const targetDay = getVal(targetParts, "day");
-
-      let dayWord = "Today";
-      if (targetDate > localDate && targetDay !== localDay) dayWord = "Tomorrow";
-      if (targetDate < localDate && targetDay !== localDay) dayWord = "Yesterday";
-
-      if (diffHours === 0) return dayWord;
-      const absH = Math.abs(diffHours);
-      const unit = absH === 1 ? "hour" : "hours";
-      const dir = diffHours > 0 ? "ahead" : "behind";
-      return `${dayWord}, ${absH} ${unit} ${dir}`;
+      if (hrs === 0) return dayPrefix;
+      const mag = Math.abs(hrs);
+      return `${dayPrefix}, ${mag} ${mag === 1 ? "hr" : "hrs"} ${hrs > 0 ? "ahead" : "behind"}`;
     }
 
-    // Render the 6-cell analog clock grid
-    function renderClocksGrid() {
-      const grid = document.getElementById("clocks-grid");
-      grid.innerHTML = "";
+    function renderDials() {
+      const stage = document.getElementById("clock-stage");
+      stage.innerHTML = "";
       const now = new Date();
 
-      activeCityIds.slice(0, 6).forEach(id => {
-        const city = CITY_CATALOG.find(c => c.id === id);
+      selectedIds.forEach(id => {
+        const city = CITIES.find(c => c.id === id);
         if (!city) return;
 
-        const hour24 = parseInt(new Intl.DateTimeFormat("en-US", {
+        const hr24 = parseInt(new Intl.DateTimeFormat("en-US", {
           timeZone: city.tz, hour: "numeric", hour12: false
         }).format(now), 10) % 24;
+        const isNight = hr24 < 6 || hr24 >= 18;
 
-        const isNight = hour24 < 6 || hour24 >= 18;
-
-        const cell = document.createElement("div");
-        cell.className = "clock-cell";
-        cell.dataset.cityId = city.id;
-        cell.dataset.isNight = isNight;
-
-        cell.innerHTML = `
-          <div class="delete-badge" onclick="removeCity('${city.id}')">−</div>
-          <div class="analog-wrapper">${createAnalogClockSVG(isNight)}</div>
-          <div class="city-label">${city.name}</div>
-          <div class="offset-label">${getRelativeSubtitle(now, city.tz)}</div>
+        const card = document.createElement("div");
+        card.className = "dial-card";
+        card.dataset.id = city.id;
+        card.dataset.night = isNight;
+        card.innerHTML = `
+          <button class="remove-chip" onclick="dropCity('${city.id}')">×</button>
+          <div class="dial-svg-box">${makeDialSvg(isNight)}</div>
+          <div class="dial-city">${city.name}</div>
+          <div class="dial-meta">${diffText(now, city.tz)}</div>
         `;
-        grid.appendChild(cell);
+        stage.appendChild(card);
       });
 
-      updateClockHands();
-      renderMapPins();
+      drawPins();
     }
 
-    // Render city time + weather icon pins onto the world map
-    function renderMapPins() {
-      const layer = document.getElementById("map-pins-layer");
-      layer.innerHTML = "";
+    function drawPins() {
+      const container = document.getElementById("pins-container");
+      container.innerHTML = "";
       const now = new Date();
 
-      activeCityIds.slice(0, 6).forEach(id => {
-        const city = CITY_CATALOG.find(c => c.id === id);
+      selectedIds.forEach(id => {
+        const city = CITIES.find(c => c.id === id);
         if (!city) return;
 
-        const xPct = ((city.lon + 180) / 360) * 100;
-        const yPct = ((90 - city.lat) / 180) * 100;
+        const leftPct = ((city.lon + 180) / 360) * 100;
+        const topPct = ((90 - city.lat) / 180) * 100;
 
-        const timeStr = new Intl.DateTimeFormat("en-US", {
+        const timeLabel = new Intl.DateTimeFormat("en-US", {
           timeZone: city.tz, hour: "numeric", minute: "2-digit", hour12: true
         }).format(now);
 
-        const hour24 = parseInt(new Intl.DateTimeFormat("en-US", {
+        const hr24 = parseInt(new Intl.DateTimeFormat("en-US", {
           timeZone: city.tz, hour: "numeric", hour12: false
         }).format(now), 10) % 24;
 
-        const w = weatherCache[city.id] || { temp: 18, isDay: hour24 >= 6 && hour24 < 18, code: 1 };
-        const pngFile = mapWmoToPng(w.code, w.isDay);
-        const iconUrl = ICON_BASE_URL + encodeURIComponent(pngFile);
+        const w = weatherMap[city.id] || { tempC: 18, isDay: hr24 >= 6 && hr24 < 18, code: 1 };
+        const file = resolvePng(w.code, w.isDay);
 
         const pin = document.createElement("div");
-        pin.className = "map-pin";
-        pin.style.left = `${xPct.toFixed(2)}%`;
-        pin.style.top = `${yPct.toFixed(2)}%`;
+        pin.className = "weather-pin";
+        pin.style.left = `${leftPct.toFixed(2)}%`;
+        pin.style.top = `${topPct.toFixed(2)}%`;
         pin.innerHTML = `
-          <div class="pin-text">
-            <span class="pin-time">${timeStr}</span>
-            <span class="pin-city">${city.name}</span>
-            <span class="pin-temp">${w.temp}°</span>
+          <div class="weather-pin-info">
+            <span class="weather-pin-city">${city.name}</span>
+            <span class="weather-pin-sub">${timeLabel} · ${formatTemp(w.tempC)}</span>
           </div>
-          <img class="pin-icon" src="${iconUrl}" alt="${pngFile}" />
+          <img class="weather-pin-img" src="${ICON_BASE + encodeURIComponent(file)}" alt="${file}" />
         `;
-        layer.appendChild(pin);
+        container.appendChild(pin);
       });
     }
 
-    // Smooth 60fps sweep second hand & minute/hour rotation
-    function updateClockHands() {
+    function animateHands() {
       const now = new Date();
-      const ms = now.getMilliseconds();
-      const sec = now.getSeconds() + ms / 1000;
+      const sec = now.getSeconds() + now.getMilliseconds() / 1000;
 
-      document.querySelectorAll(".clock-cell").forEach(cell => {
-        const city = CITY_CATALOG.find(c => c.id === cell.dataset.cityId);
+      document.getElementById("local-clock-sub").textContent = now.toLocaleTimeString([], {
+        hour: "numeric", minute: "2-digit", second: "2-digit"
+      });
+
+      document.querySelectorAll(".dial-card").forEach(card => {
+        const city = CITIES.find(c => c.id === card.dataset.id);
         if (!city) return;
 
         const parts = new Intl.DateTimeFormat("en-US", {
@@ -810,149 +823,145 @@
 
         const h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
         const m = parseInt(parts.find(p => p.type === "minute").value, 10);
+        const shouldNight = h < 6 || h >= 18;
 
-        // Re-render cell if day/night theme flipped at 6:00 AM / 6:00 PM
-        const shouldBeNight = h < 6 || h >= 18;
-        if (String(shouldBeNight) !== cell.dataset.isNight) {
-          renderClocksGrid();
+        if (String(shouldNight) !== card.dataset.night) {
+          renderDials();
           return;
         }
 
-        const secDeg = sec * 6;
-        const minDeg = (m + sec / 60) * 6;
-        const hourDeg = ((h % 12) + m / 60) * 30;
-
-        cell.querySelector(".hand-sec").setAttribute("transform", `rotate(${secDeg} 100 100)`);
-        cell.querySelector(".hand-min").setAttribute("transform", `rotate(${minDeg} 100 100)`);
-        cell.querySelector(".hand-hour").setAttribute("transform", `rotate(${hourDeg} 100 100)`);
+        card.querySelector(".s-hand").setAttribute("transform", `rotate(${sec * 6} 100 100)`);
+        card.querySelector(".m-hand").setAttribute("transform", `rotate(${(m + sec / 60) * 6} 100 100)`);
+        card.querySelector(".h-hand").setAttribute("transform", `rotate(${((h % 12) + m / 60) * 30} 100 100)`);
       });
 
-      requestAnimationFrame(updateClockHands);
+      requestAnimationFrame(animateHands);
     }
 
-    // Edit & Add City Controls
-    document.getElementById("edit-btn").addEventListener("click", () => {
-      isEditing = !isEditing;
-      document.getElementById("clocks-grid").classList.toggle("editing", isEditing);
-      document.getElementById("edit-btn").textContent = isEditing ? "Done" : "Edit";
-    });
-
-    window.removeCity = function(id) {
-      activeCityIds = activeCityIds.filter(c => c !== id);
-      localStorage.setItem("ios9_clock_cities", JSON.stringify(activeCityIds));
-      renderClocksGrid();
+    window.dropCity = id => {
+      selectedIds = selectedIds.filter(x => x !== id);
+      localStorage.setItem("ww_selected_cities", JSON.stringify(selectedIds));
+      renderDials();
     };
 
-    document.getElementById("add-btn").addEventListener("click", () => {
-      if (activeCityIds.length >= 6) {
-        alert("iPad World Clock displays up to 6 cities. Tap Edit to remove one first.");
-        return;
-      }
-      const list = document.getElementById("available-cities");
-      list.innerHTML = "";
-      CITY_CATALOG.filter(c => !activeCityIds.includes(c.id)).forEach(city => {
-        const li = document.createElement("li");
-        li.textContent = city.name;
-        li.onclick = () => {
-          activeCityIds.push(city.id);
-          localStorage.setItem("ios9_clock_cities", JSON.stringify(activeCityIds));
-          document.getElementById("city-modal").classList.remove("open");
-          renderClocksGrid();
-          refreshWeather();
-        };
-        list.appendChild(li);
-      });
-      document.getElementById("city-modal").classList.add("open");
-    });
-
-    document.getElementById("close-modal").addEventListener("click", () => {
-      document.getElementById("city-modal").classList.remove("open");
-    });
-
-    // Bottom Tab Bar Switching
-    document.querySelectorAll(".tab-item").forEach(tab => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab-item").forEach(t => t.classList.remove("active"));
-        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-        tab.classList.add("active");
-        document.getElementById(`tab-${tab.dataset.tab}`).classList.add("active");
-        document.getElementById("nav-title").textContent = tab.dataset.title;
-
-        const isWorld = tab.dataset.tab === "world";
-        document.getElementById("edit-btn").style.visibility = isWorld ? "visible" : "hidden";
-        document.getElementById("add-btn").style.visibility = isWorld ? "visible" : "hidden";
-      });
-    });
-
-    // Functional Stopwatch
-    let swRunning = false, swElapsed = 0, swLast = 0;
-    document.getElementById("sw-toggle").onclick = function() {
-      swRunning = !swRunning;
-      this.textContent = swRunning ? "Stop" : "Start";
-      this.className = swRunning ? "ios-circle-btn stop" : "ios-circle-btn start";
-      if (swRunning) {
-        swLast = performance.now();
-        requestAnimationFrame(tickStopwatch);
-      }
+    document.getElementById("btn-edit").onclick = () => {
+      editMode = !editMode;
+      document.getElementById("clock-stage").classList.toggle("editing", editMode);
+      document.getElementById("btn-edit").textContent = editMode ? "Done" : "Edit";
     };
-    document.getElementById("sw-reset").onclick = () => {
-      swRunning = false;
-      swElapsed = 0;
-      document.getElementById("sw-toggle").textContent = "Start";
-      document.getElementById("sw-toggle").className = "ios-circle-btn start";
-      document.getElementById("sw-display").textContent = "00:00.00";
-    };
-    function tickStopwatch(now) {
-      if (!swRunning) return;
-      swElapsed += now - swLast;
-      swLast = now;
-      const mins = String(Math.floor(swElapsed / 60000)).padStart(2, "0");
-      const secs = String(Math.floor((swElapsed % 60000) / 1000)).padStart(2, "0");
-      const cs = String(Math.floor((swElapsed % 1000) / 10)).padStart(2, "0");
-      document.getElementById("sw-display").textContent = `${mins}:${secs}.${cs}`;
-      requestAnimationFrame(tickStopwatch);
+
+    const drawer = document.getElementById("city-drawer");
+    const searchInput = document.getElementById("city-search");
+
+    function paintCityList(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const ul = document.getElementById("city-results");
+      ul.innerHTML = "";
+      CITIES
+        .filter(c => !selectedIds.includes(c.id))
+        .filter(c => !q || c.name.toLowerCase().includes(q) || c.region.toLowerCase().includes(q))
+        .forEach(c => {
+          const li = document.createElement("li");
+          li.className = "drawer-item";
+          li.innerHTML = `<span>${c.name}</span><span class="drawer-region">${c.region}</span>`;
+          li.onclick = () => {
+            selectedIds.push(c.id);
+            localStorage.setItem("ww_selected_cities", JSON.stringify(selectedIds));
+            drawer.classList.remove("open");
+            renderDials();
+            fetchAllWeather();
+          };
+          ul.appendChild(li);
+        });
     }
 
-    // Functional 5-Minute Timer
-    let tmRunning = false, tmRemaining = 300, tmInterval = null;
-    document.getElementById("tm-toggle").onclick = function() {
-      tmRunning = !tmRunning;
-      this.textContent = tmRunning ? "Pause" : "Start";
-      this.className = tmRunning ? "ios-circle-btn stop" : "ios-circle-btn start";
-      if (tmRunning) {
-        tmInterval = setInterval(() => {
-          if (tmRemaining > 0) {
-            tmRemaining--;
-            const m = String(Math.floor(tmRemaining / 60)).padStart(2, "0");
-            const s = String(tmRemaining % 60).padStart(2, "0");
-            document.getElementById("tm-display").textContent = `${m}:${s}`;
-          } else {
-            clearInterval(tmInterval);
-          }
+    document.getElementById("btn-add").onclick = () => {
+      searchInput.value = "";
+      paintCityList();
+      drawer.classList.add("open");
+      setTimeout(() => searchInput.focus(), 50);
+    };
+    document.getElementById("close-drawer").onclick = () => drawer.classList.remove("open");
+    searchInput.oninput = () => paintCityList(searchInput.value);
+
+    document.getElementById("unit-toggle").onclick = function() {
+      useFahrenheit = !useFahrenheit;
+      localStorage.setItem("ww_use_f", JSON.stringify(useFahrenheit));
+      this.textContent = useFahrenheit ? "°F" : "°C";
+      drawPins();
+    };
+    document.getElementById("unit-toggle").textContent = useFahrenheit ? "°F" : "°C";
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`view-${btn.dataset.view}`).classList.add("active");
+        document.getElementById("view-title").textContent = btn.dataset.label;
+        const onWorld = btn.dataset.view === "world";
+        document.getElementById("btn-edit").style.visibility = onWorld ? "visible" : "hidden";
+        document.getElementById("btn-add").style.visibility = onWorld ? "visible" : "hidden";
+      };
+    });
+
+    // Stopwatch
+    let swActive = false, swMs = 0, swStamp = 0;
+    document.getElementById("sw-start").onclick = function() {
+      swActive = !swActive;
+      this.textContent = swActive ? "Stop" : "Start";
+      this.className = `round-control ${swActive ? "halt" : "go"}`;
+      if (swActive) { swStamp = performance.now(); requestAnimationFrame(stepSw); }
+    };
+    document.getElementById("sw-clear").onclick = () => {
+      swActive = false; swMs = 0;
+      document.getElementById("sw-start").textContent = "Start";
+      document.getElementById("sw-start").className = "round-control go";
+      document.getElementById("sw-readout").textContent = "00:00.00";
+    };
+    function stepSw(t) {
+      if (!swActive) return;
+      swMs += t - swStamp; swStamp = t;
+      const mm = String(Math.floor(swMs / 60000)).padStart(2, "0");
+      const ss = String(Math.floor((swMs % 60000) / 1000)).padStart(2, "0");
+      const cc = String(Math.floor((swMs % 1000) / 10)).padStart(2, "0");
+      document.getElementById("sw-readout").textContent = `${mm}:${ss}.${cc}`;
+      requestAnimationFrame(stepSw);
+    }
+
+    // Timer
+    let tmActive = false, tmSec = 300, tmId = null;
+    document.getElementById("tm-start").onclick = function() {
+      tmActive = !tmActive;
+      this.textContent = tmActive ? "Pause" : "Start";
+      this.className = `round-control ${tmActive ? "halt" : "go"}`;
+      if (tmActive) {
+        tmId = setInterval(() => {
+          if (tmSec > 0) {
+            tmSec--;
+            document.getElementById("tm-readout").textContent =
+              `${String(Math.floor(tmSec / 60)).padStart(2, "0")}:${String(tmSec % 60).padStart(2, "0")}`;
+          } else clearInterval(tmId);
         }, 1000);
-      } else {
-        clearInterval(tmInterval);
-      }
+      } else clearInterval(tmId);
     };
-    document.getElementById("tm-reset").onclick = () => {
-      clearInterval(tmInterval);
-      tmRunning = false;
-      tmRemaining = 300;
-      document.getElementById("tm-toggle").textContent = "Start";
-      document.getElementById("tm-toggle").className = "ios-circle-btn start";
-      document.getElementById("tm-display").textContent = "05:00";
+    document.getElementById("tm-clear").onclick = () => {
+      clearInterval(tmId); tmActive = false; tmSec = 300;
+      document.getElementById("tm-start").textContent = "Start";
+      document.getElementById("tm-start").className = "round-control go";
+      document.getElementById("tm-readout").textContent = "05:00";
     };
 
-    // Initialize App
-    initTimezoneGrid();
-    updateDayNightTerminator(new Date());
-    renderClocksGrid();
-    refreshWeather();
+    // Boot
+    buildHourLines();
+    updateSolarOverlay(new Date());
+    renderDials();
+    fetchAllWeather();
+    requestAnimationFrame(animateHands);
 
-    // Update map pins & day/night terminator every 60 seconds
     setInterval(() => {
-      updateDayNightTerminator(new Date());
-      renderMapPins();
+      updateSolarOverlay(new Date());
+      drawPins();
     }, 60000);
   </script>
 </body>
