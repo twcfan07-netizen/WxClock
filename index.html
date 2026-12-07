@@ -318,6 +318,14 @@
       outline: none;
     }
 
+    .drawer-status {
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #f6f7fa;
+      border-bottom: 1px solid #eef0f4;
+    }
+
     .drawer-list {
       list-style: none;
       margin: 0;
@@ -388,12 +396,19 @@
   <div class="drawer-backdrop" id="city-drawer">
     <div class="drawer-box">
       <div class="drawer-top">
-        <span id="drawer-count">Choose a City</span>
+        <span id="drawer-count">Add City or Town</span>
         <button class="topbar-btn" style="text-align:right;min-width:auto;" id="close-drawer">Done</button>
       </div>
       <div class="search-wrap">
-        <input class="search-input" type="text" id="city-search" placeholder="Search city, country, or territory..." />
+        <input
+          class="search-input"
+          type="text"
+          id="city-search"
+          placeholder="Search any city or town worldwide (e.g. Fort Mill, Tokyo, Nuuk)..."
+          autocomplete="off"
+        />
       </div>
+      <div class="drawer-status" id="drawer-status">Popular cities &amp; territories — type 2+ letters to search the world</div>
       <ul class="drawer-list" id="city-results"></ul>
     </div>
   </div>
@@ -401,13 +416,11 @@
   <script>
     const ICON_BASE = "https://raw.githubusercontent.com/twcfan07-netizen/Bubba-Weather/main/";
 
-    // Vertical range 84°N to 78°S so High-Arctic towns & Antarctica sit accurately on the map
     const LAT_TOP = 84;
     const LAT_BOT = -78;
 
     // [city, countryOrTerritory, ianaTimezone, lat, lon, population]
     const RAW_ENTRIES = [
-      // Major Global Cities & Countries (2+ per country)
       ["Tokyo", "Japan", "Asia/Tokyo", 35.6762, 139.6503, 37400000],
       ["Osaka", "Japan", "Asia/Tokyo", 34.6937, 135.5023, 19000000],
       ["Delhi", "India", "Asia/Kolkata", 28.6139, 77.2090, 32900000],
@@ -522,8 +535,6 @@
       ["Wellington", "New Zealand", "Pacific/Auckland", -41.2865, 174.7762, 420000],
       ["Reykjavik", "Iceland", "Atlantic/Reykjavik", 64.1466, -21.9426, 140000],
       ["Akureyri", "Iceland", "Atlantic/Reykjavik", 65.6835, -18.0878, 20000],
-
-      // Territories & Special Jurisdictions
       ["San Juan", "Puerto Rico (US)", "America/Puerto_Rico", 18.4655, -66.1057, 2400000],
       ["Papeete", "French Polynesia (FR)", "Pacific/Tahiti", -17.5516, -149.5585, 136000],
       ["Hagåtña", "Guam (US)", "Pacific/Guam", 13.4443, 144.7937, 170000],
@@ -539,8 +550,6 @@
       ["Longyearbyen", "Svalbard (NO)", "Arctic/Longyearbyen", 78.2232, 15.6267, 2500],
       ["Stanley", "Falkland Islands (UK)", "Atlantic/Stanley", -51.6977, -57.8517, 2500],
       ["Adamstown", "Pitcairn Islands (UK)", "Pacific/Pitcairn", -25.0667, -130.1000, 47],
-
-      // High-Arctic Canadian Settlements & Antarctic Research Stations
       ["Iqaluit", "Canada (Nunavut)", "America/Iqaluit", 63.7467, -68.5170, 7500],
       ["Rankin Inlet", "Canada (Nunavut)", "America/Rankin_Inlet", 62.8085, -92.0853, 2900],
       ["Inuvik", "Canada (NWT)", "America/Inuvik", 68.3607, -133.7230, 3100],
@@ -551,8 +560,9 @@
       ["Troll Station", "Antarctica", "Antarctica/Troll", -72.0114, 2.5350, 40]
     ];
 
-    // Sort strictly by population (descending)
-    const CITIES = RAW_ENTRIES
+    const customCities = JSON.parse(localStorage.getItem("wc_custom_cities_v1") || "[]");
+
+    const BUILTIN_CITIES = RAW_ENTRIES
       .sort((a, b) => b[5] - a[5])
       .map((r, i) => ({
         id: `c_${i}_${r[0].toLowerCase().replace(/[^a-z0-9]/g, "")}`,
@@ -564,7 +574,10 @@
         pop: r[5]
       }));
 
+    let CITIES = [...BUILTIN_CITIES, ...customCities];
+
     function formatPop(n) {
+      if (typeof n !== "number" || !n || n <= 0) return "—";
       if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
       if (n >= 1000) return `${Math.round(n / 1000)}K`;
       return String(n);
@@ -575,7 +588,7 @@
       return hit ? hit.id : CITIES[0].id;
     }
 
-    let selectedIds = JSON.parse(localStorage.getItem("wc_global_ids_v3")) || [
+    let selectedIds = JSON.parse(localStorage.getItem("wc_global_ids_v4")) || [
       findCityIdByName("Charlotte, NC"),
       findCityIdByName("New York"),
       findCityIdByName("Paris"),
@@ -587,6 +600,8 @@
     let useFahrenheit = JSON.parse(localStorage.getItem("wc_use_f") ?? "true");
     let weatherMap = {};
     let editMode = false;
+    let searchTimer = null;
+    let searchSeq = 0;
 
     function resolvePng(code, isDay) {
       if (code === 0) return isDay ? "sunny.png" : "clear.png";
@@ -633,36 +648,25 @@
       drawMapAndPins();
     }
 
-    // Detailed Continents, Peninsulas, European/Mediterranean/Caribbean/Pacific Islands & Antarctica
     const LAND_POLYGONS = [
-      // North America, Alaska, Gulf, Florida & Central America
       [[-168,66],[-165,63],[-161,59],[-154,58],[-147,60],[-140,60],[-134,56],[-128,51],[-124,48],[-124,42],[-122,38],[-117,33],[-114,31],[-110,24],[-106,23],[-102,19],[-96,19],[-93,16],[-88,16],[-84,11],[-83,9],[-79,8],[-81,13],[-85,15],[-88,21],[-90,21],[-92,19],[-97,26],[-94,29],[-89,30],[-84,30],[-82,25],[-80,26],[-81,31],[-76,35],[-74,40],[-70,42],[-67,45],[-64,45],[-60,46],[-64,50],[-56,52],[-55,55],[-62,59],[-75,62],[-79,55],[-88,56],[-94,61],[-85,68],[-96,71],[-115,69],[-135,69],[-156,71],[-164,68],[-168,66]],
-      // Canadian High Arctic Islands (Baffin, Victoria, Ellesmere)
       [[-85,73],[-62,71],[-65,63],[-78,64],[-85,73]],
       [[-118,72],[-100,72],[-104,69],[-115,69],[-118,72]],
       [[-92,83],[-62,82],[-74,76],[-88,76],[-92,83]],
-      // Baja California
       [[-115,32],[-114,28],[-110,23],[-112,24],[-115,32]],
-      // Greenland
       [[-52,60],[-43,60],[-34,68],[-20,73],[-22,78],[-48,82],[-65,78],[-68,75],[-56,68],[-52,60]],
-      // Cuba, Jamaica, Hispaniola, Puerto Rico & Lesser Antilles
       [[-85,22],[-79,23],[-74,20],[-78,21],[-85,22]],
       [[-78.4,17.8],[-76.2,17.8],[-76.8,18.5],[-78.4,18.2],[-78.4,17.8]],
       [[-74.4,18.2],[-68.4,18.2],[-69.0,19.9],[-73.5,19.9],[-74.4,18.2]],
       [[-67.3,17.9],[-65.6,18.0],[-65.8,18.5],[-67.2,18.5],[-67.3,17.9]],
       [[-62,17],[-61,14],[-61.5,12],[-62.2,15],[-62,17]],
-      // South America & Falklands
       [[-78,9],[-75,11],[-71,12],[-62,10],[-59,7],[-51,3],[-48,-1],[-44,-3],[-35,-6],[-38,-14],[-41,-22],[-48,-28],[-53,-33],[-58,-38],[-63,-41],[-66,-48],[-68,-55],[-73,-53],[-75,-46],[-72,-37],[-71,-29],[-70,-18],[-77,-12],[-81,-5],[-79,2],[-78,9]],
       [[-61,-51.5],[-58,-51.5],[-58.5,-52.3],[-61,-52],[-61,-51.5]],
-      // Great Britain & Ireland
       [[-5.8,50.0],[1.7,51.2],[1.8,52.9],[-1.2,55.0],[-3.2,58.6],[-5.8,57.8],[-5.0,54.5],[-5.8,50.0]],
       [[-10.5,51.6],[-5.5,52.0],[-5.8,55.2],[-10.0,54.4],[-10.5,51.6]],
-      // Iceland & Svalbard
       [[-24.5,64.0],[-13.5,64.2],[-14.0,66.5],[-23.5,66.2],[-24.5,64.0]],
       [[10,77],[25,77],[22,80.5],[12,80],[10,77]],
-      // Detailed Europe: Iberia, France/Brittany, Jutland, Scandinavia, Baltic, Italy, Greece & Balkans
       [[-9.5,37.0],[-9.2,41.8],[-8.8,43.7],[-2.0,43.5],[-4.8,47.8],[-4.8,48.6],[1.6,50.9],[4.2,51.4],[5.2,53.5],[8.3,54.5],[8.2,57.1],[10.6,57.7],[10.2,54.4],[12.5,54.4],[14.2,53.9],[19.2,54.5],[21.0,55.7],[24.4,59.5],[28.2,60.5],[21.5,63.5],[25.5,65.8],[18.0,69.5],[11.0,64.0],[5.0,61.0],[8.0,58.0],[11.2,59.0],[12.8,55.5],[17.0,58.5],[20.5,63.5],[28.5,71.0],[42.0,67.5],[55.0,68.0],[60.0,55.0],[52.0,46.0],[40.0,45.0],[36.5,45.2],[33.3,44.6],[29.0,41.0],[26.0,40.0],[23.8,38.0],[22.5,36.4],[21.2,37.5],[19.8,40.2],[16.0,43.2],[13.5,45.6],[16.5,41.2],[18.4,40.0],[15.6,37.9],[12.6,41.8],[9.2,44.2],[5.4,43.2],[3.1,42.3],[0.2,39.5],[-5.5,36.0],[-9.5,37.0]],
-      // Major European & Mediterranean Islands: Sicily, Sardinia, Corsica, Crete, Cyprus, Balearics, Gotland
       [[12.4,37.5],[15.6,37.5],[15.2,38.2],[12.6,38.1],[12.4,37.5]],
       [[8.1,39.0],[9.8,39.2],[9.7,41.2],[8.2,41.0],[8.1,39.0]],
       [[8.6,41.4],[9.5,41.5],[9.4,43.0],[8.6,42.8],[8.6,41.4]],
@@ -670,58 +674,44 @@
       [[32.3,34.6],[34.6,34.6],[34.4,35.6],[32.4,35.5],[32.3,34.6]],
       [[1.2,38.7],[4.3,39.5],[4.1,40.0],[1.4,39.1],[1.2,38.7]],
       [[18.1,56.9],[19.2,57.0],[19.0,57.9],[18.2,57.8],[18.1,56.9]],
-      // Africa & Horn of Africa
       [[-17.2,14.7],[-13.0,21.0],[-11.0,28.0],[-6.0,35.9],[3.0,36.8],[10.0,37.2],[11.2,33.2],[15.0,32.5],[20.0,32.9],[25.0,31.5],[32.3,31.2],[35.0,28.0],[41.0,15.5],[43.3,11.6],[51.3,11.8],[49.0,5.0],[41.0,-2.0],[40.2,-10.5],[35.0,-18.0],[35.4,-24.0],[31.0,-30.0],[26.0,-34.0],[18.3,-34.4],[16.2,-28.0],[14.2,-22.0],[12.0,-15.0],[12.2,-6.0],[9.2,0.5],[9.5,4.0],[3.0,6.2],[-4.0,5.0],[-8.0,4.3],[-13.5,9.2],[-17.2,14.7]],
-      // Madagascar & Mascarene Islands
       [[43.3,-25.2],[47.2,-25.0],[50.4,-15.2],[49.0,-12.0],[46.2,-15.8],[43.8,-21.0],[43.3,-25.2]],
       [[55.3,-21.3],[57.8,-20.0],[57.5,-20.5],[55.6,-21.4],[55.3,-21.3]],
-      // Asia, Arabia, India, Indochina & Malay Peninsula
       [[27.0,41.0],[36.0,42.0],[41.5,42.0],[49.0,40.0],[53.5,37.2],[51.0,46.0],[60.0,55.0],[60.0,68.0],[75.0,72.0],[105.0,76.5],[135.0,71.5],[165.0,68.0],[178.0,66.0],[162.0,56.0],[156.5,51.0],[160.5,59.0],[142.0,59.0],[138.0,54.0],[140.5,45.0],[131.0,42.0],[129.2,35.0],[126.2,37.5],[124.0,40.0],[118.0,39.0],[122.0,37.0],[120.0,35.0],[122.0,31.0],[119.0,25.0],[114.2,22.2],[109.0,21.2],[109.2,13.0],[105.0,8.8],[101.2,13.5],[100.0,6.5],[103.8,1.3],[101.0,3.2],[98.0,8.0],[97.2,16.5],[92.0,22.0],[88.0,22.0],[85.0,19.0],[80.2,13.0],[77.5,8.1],[73.0,15.0],[72.5,21.0],[68.0,24.0],[62.0,25.0],[56.5,27.0],[50.0,30.0],[48.0,29.0],[55.5,24.2],[59.5,22.5],[54.0,17.0],[45.0,12.8],[43.2,13.0],[39.0,21.0],[35.5,28.0],[35.2,33.5],[36.0,37.0],[30.0,36.2],[27.0,38.0],[27.0,41.0]],
-      // Sri Lanka
       [[79.7,6.0],[81.8,7.0],[81.4,9.8],[80.0,9.5],[79.7,6.0]],
-      // Japan (Kyushu, Shikoku, Honshu, Hokkaido)
       [[130.2,31.2],[132.0,33.2],[134.5,34.2],[137.5,37.0],[140.5,35.5],[141.6,41.2],[140.2,41.3],[136.2,35.3],[131.0,33.5],[130.2,31.2]],
       [[140.0,42.0],[145.5,43.3],[144.6,45.2],[141.2,45.0],[140.0,42.0]],
-      // Taiwan, Philippines & Guam
       [[120.1,22.0],[122.0,22.0],[121.9,25.2],[120.2,25.0],[120.1,22.0]],
       [[119.8,14.5],[122.3,13.0],[122.2,18.4],[120.4,18.2],[119.8,14.5]],
       [[123.0,7.0],[126.2,7.0],[126.0,9.8],[123.2,9.5],[123.0,7.0]],
       [[144.6,13.2],[144.9,13.2],[144.9,13.6],[144.6,13.6],[144.6,13.2]],
-      // Sumatra, Java, Borneo, Sulawesi & New Guinea
       [[95.3,5.5],[104.2,-5.8],[106.0,-5.8],[98.0,3.2],[95.3,5.5]],
       [[105.5,-6.2],[114.4,-8.6],[114.2,-7.0],[106.0,-6.0],[105.5,-6.2]],
       [[109.0,1.5],[117.5,6.8],[118.5,1.0],[115.2,-4.0],[110.0,-3.0],[109.0,1.5]],
       [[119.2,-5.2],[123.2,-4.0],[125.2,1.5],[120.2,1.2],[119.2,-5.2]],
       [[131.0,-1.0],[141.0,-2.8],[150.5,-10.5],[141.0,-9.2],[135.0,-5.0],[131.0,-1.0]],
-      // Australia & Tasmania
       [[114.0,-22.0],[122.2,-18.0],[131.0,-12.2],[136.0,-12.2],[136.0,-15.0],[141.5,-17.5],[142.5,-10.8],[146.5,-19.0],[151.0,-24.0],[153.5,-28.0],[150.2,-37.5],[146.2,-39.0],[140.0,-38.0],[136.0,-35.0],[131.0,-32.0],[123.0,-34.0],[115.0,-34.0],[114.0,-28.0],[114.0,-22.0]],
       [[145.0,-41.0],[148.3,-41.0],[147.2,-43.4],[145.2,-43.2],[145.0,-41.0]],
-      // New Zealand & South Pacific (French Polynesia, Samoa, Fiji, New Caledonia)
       [[173.0,-34.8],[178.2,-37.8],[175.0,-41.4],[174.0,-40.5],[173.0,-34.8]],
       [[166.5,-46.4],[171.0,-46.2],[173.8,-41.2],[172.0,-41.5],[166.5,-46.4]],
       [[-150.0,-17.4],[-149.2,-17.5],[-149.4,-17.8],[-150.0,-17.6],[-150.0,-17.4]],
       [[-171.8,-14.2],[-170.5,-14.3],[-170.6,-14.4],[-171.8,-14.3],[-171.8,-14.2]],
       [[177.2,-17.6],[179.8,-18.1],[178.0,-19.0],[177.2,-18.0],[177.2,-17.6]],
       [[164.0,-20.2],[167.0,-22.2],[166.5,-22.5],[164.2,-20.6],[164.0,-20.2]],
-      // Antarctica Continental Coastline
       [[-180,-72],[-150,-75],[-115,-74],[-75,-71],[-60,-65],[-40,-76],[-10,-70],[25,-70],[60,-68],[95,-66],[130,-66],[165,-72],[180,-74],[180,-78],[-180,-78]]
     ];
 
-    // Inland Lakes & Seas
     const WATER_POLYGONS = [
-      // Great Lakes
       [[-92.0,47.0],[-84.8,46.4],[-84.5,48.2],[-89.5,48.9],[-92.0,47.0]],
       [[-88.0,45.6],[-85.0,45.6],[-85.5,42.5],[-87.8,42.2],[-88.0,45.6]],
       [[-84.5,45.6],[-79.8,45.6],[-82.5,43.2],[-84.5,45.6]],
       [[-83.2,41.8],[-78.9,42.8],[-79.5,41.5],[-83.2,41.8]],
       [[-79.6,43.3],[-76.3,43.5],[-76.6,44.2],[-79.6,43.8],[-79.6,43.3]],
-      // Caspian Sea, Black Sea & Red Sea
       [[47.0,46.2],[50.2,45.0],[54.0,41.0],[53.0,37.2],[49.0,38.5],[48.2,42.0],[47.0,46.2]],
       [[27.8,42.2],[33.5,44.6],[41.5,42.0],[39.0,41.0],[32.0,41.0],[27.8,42.2]],
       [[33.0,28.0],[35.0,27.5],[42.5,14.0],[43.3,12.8],[41.0,15.5],[35.0,26.0],[33.0,28.0]]
     ];
 
-    // Mountain Ridges
     const MOUNTAIN_RIDGES = [
       [[-115,58],[-114,50],[-111,43],[-106,37]],
       [[-70,-15],[-70,-28],[-71,-42]],
@@ -759,7 +749,6 @@
       ctx.fillStyle = oceanGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Longitude & Latitude lines (including Arctic/Antarctic circles)
       for (let hr = 1; hr < 24; hr++) {
         const x = (hr / 24) * w;
         ctx.beginPath();
@@ -782,7 +771,6 @@
         ctx.stroke();
       });
 
-      // Continents & Islands
       ctx.fillStyle = "#5c6576";
       ctx.strokeStyle = "#818ca1";
       ctx.lineWidth = 0.85;
@@ -798,7 +786,6 @@
         ctx.stroke();
       });
 
-      // Inland Lakes & Seas
       ctx.fillStyle = "#1a212c";
       ctx.strokeStyle = "#768195";
       ctx.lineWidth = 0.6;
@@ -814,7 +801,6 @@
         ctx.stroke();
       });
 
-      // Mountain Ridges
       ctx.strokeStyle = "rgba(225, 232, 245, 0.24)";
       ctx.lineWidth = 1.35;
       ctx.lineCap = "round";
@@ -828,7 +814,6 @@
         ctx.stroke();
       });
 
-      // Solar Day / Night Terminator + Twilight Edge
       const start = new Date(Date.UTC(now.getUTCFullYear(), 0, 0));
       const doy = Math.floor((now - start) / 86400000);
       const decl = 23.44 * Math.sin(((2 * Math.PI) / 365) * (doy - 81)) * (Math.PI / 180);
@@ -940,13 +925,16 @@
         dot.style.top = `${ay.toFixed(1)}px`;
         layer.appendChild(dot);
 
-        const timeLabel = new Intl.DateTimeFormat("en-US", {
-          timeZone: city.tz, hour: "numeric", minute: "2-digit", hour12: true
-        }).format(now);
-
-        const hr24 = parseInt(new Intl.DateTimeFormat("en-US", {
-          timeZone: city.tz, hour: "numeric", hour12: false
-        }).format(now), 10) % 24;
+        let timeLabel = "—";
+        let hr24 = 12;
+        try {
+          timeLabel = new Intl.DateTimeFormat("en-US", {
+            timeZone: city.tz, hour: "numeric", minute: "2-digit", hour12: true
+          }).format(now);
+          hr24 = parseInt(new Intl.DateTimeFormat("en-US", {
+            timeZone: city.tz, hour: "numeric", hour12: false
+          }).format(now), 10) % 24;
+        } catch (_) {}
 
         const wData = weatherMap[city.id] || { tempC: 18, isDay: hr24 >= 6 && hr24 < 18, code: 1 };
         const file = resolvePng(wData.code, wData.isDay);
@@ -1022,9 +1010,12 @@
         const city = CITIES.find(c => c.id === id);
         if (!city) return;
 
-        const hr24 = parseInt(new Intl.DateTimeFormat("en-US", {
-          timeZone: city.tz, hour: "numeric", hour12: false
-        }).format(now), 10) % 24;
+        let hr24 = 12;
+        try {
+          hr24 = parseInt(new Intl.DateTimeFormat("en-US", {
+            timeZone: city.tz, hour: "numeric", hour12: false
+          }).format(now), 10) % 24;
+        } catch (_) {}
         const isNight = hr24 < 6 || hr24 >= 18;
 
         const card = document.createElement("div");
@@ -1055,12 +1046,14 @@
         const city = CITIES.find(c => c.id === card.dataset.id);
         if (!city) return;
 
-        const parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: city.tz, hour: "numeric", minute: "numeric", hour12: false
-        }).formatToParts(now);
-
-        const h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
-        const m = parseInt(parts.find(p => p.type === "minute").value, 10);
+        let h = 12, m = 0;
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: city.tz, hour: "numeric", minute: "numeric", hour12: false
+          }).formatToParts(now);
+          h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
+          m = parseInt(parts.find(p => p.type === "minute").value, 10);
+        } catch (_) {}
         const shouldNight = h < 6 || h >= 18;
 
         if (String(shouldNight) !== card.dataset.night) {
@@ -1078,7 +1071,7 @@
 
     window.dropCity = id => {
       selectedIds = selectedIds.filter(x => x !== id);
-      localStorage.setItem("wc_global_ids_v3", JSON.stringify(selectedIds));
+      localStorage.setItem("wc_global_ids_v4", JSON.stringify(selectedIds));
       renderDials();
     };
 
@@ -1090,18 +1083,38 @@
 
     const drawer = document.getElementById("city-drawer");
     const searchInput = document.getElementById("city-search");
+    const statusEl = document.getElementById("drawer-status");
 
-    function paintCityList(filter = "") {
-      const q = filter.trim().toLowerCase();
+    function selectCityObject(city) {
+      const existing = CITIES.find(c =>
+        c.id === city.id ||
+        (Math.abs(c.lat - city.lat) < 0.01 && Math.abs(c.lon - city.lon) < 0.01 && c.name === city.name)
+      );
+      const target = existing || city;
+
+      if (!CITIES.some(c => c.id === target.id)) {
+        CITIES.push(target);
+        const savedCustoms = JSON.parse(localStorage.getItem("wc_custom_cities_v1") || "[]");
+        savedCustoms.push(target);
+        localStorage.setItem("wc_custom_cities_v1", JSON.stringify(savedCustoms));
+      }
+
+      if (!selectedIds.includes(target.id)) {
+        selectedIds.push(target.id);
+        localStorage.setItem("wc_global_ids_v4", JSON.stringify(selectedIds));
+      }
+
+      drawer.classList.remove("open");
+      renderDials();
+      fetchAllWeather();
+    }
+
+    function renderRows(rows) {
       const ul = document.getElementById("city-results");
       ul.innerHTML = "";
-      const matches = CITIES
-        .filter(c => !selectedIds.includes(c.id))
-        .filter(c => !q || c.name.toLowerCase().includes(q) || c.place.toLowerCase().includes(q));
+      document.getElementById("drawer-count").textContent = `Results (${rows.length})`;
 
-      document.getElementById("drawer-count").textContent = `By Population (${matches.length})`;
-
-      matches.forEach(c => {
+      rows.forEach(c => {
         const li = document.createElement("li");
         li.className = "drawer-item";
         li.innerHTML = `
@@ -1111,25 +1124,89 @@
           </div>
           <span class="drawer-pop">${formatPop(c.pop)}</span>
         `;
-        li.onclick = () => {
-          selectedIds.push(c.id);
-          localStorage.setItem("wc_global_ids_v3", JSON.stringify(selectedIds));
-          drawer.classList.remove("open");
-          renderDials();
-          fetchAllWeather();
-        };
+        li.onclick = () => selectCityObject(c);
         ul.appendChild(li);
       });
     }
 
+    async function handleSearch(rawQuery) {
+      const q = rawQuery.trim();
+      const seq = ++searchSeq;
+
+      if (!q) {
+        const defaults = CITIES.filter(c => !selectedIds.includes(c.id));
+        statusEl.textContent = "Popular cities & territories — type 2+ letters to search any city or town";
+        renderRows(defaults);
+        return;
+      }
+
+      const lower = q.toLowerCase();
+      const localMatches = CITIES.filter(c =>
+        !selectedIds.includes(c.id) &&
+        (c.name.toLowerCase().includes(lower) || c.place.toLowerCase().includes(lower))
+      );
+
+      if (q.length < 2) {
+        statusEl.textContent = "Type at least 2 characters to search worldwide";
+        renderRows(localMatches);
+        return;
+      }
+
+      statusEl.textContent = `Searching worldwide for "${q}"...`;
+      renderRows(localMatches);
+
+      try {
+        const res = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=20&language=en&format=json`
+        );
+        const data = await res.json();
+        if (seq !== searchSeq) return;
+
+        const apiPlaces = (data.results || []).map(item => {
+          const regionBits = [item.admin1, item.country].filter(Boolean);
+          return {
+            id: `geo_${item.id}`,
+            name: item.name,
+            place: regionBits.join(", ") || item.country_code || "Global",
+            tz: item.timezone || "UTC",
+            lat: item.latitude,
+            lon: item.longitude,
+            pop: item.population || 0
+          };
+        });
+
+        const merged = [];
+        const seenKeys = new Set();
+        [...apiPlaces, ...localMatches].forEach(item => {
+          const key = `${item.name.toLowerCase()}_${item.lat.toFixed(2)}_${item.lon.toFixed(2)}`;
+          if (!seenKeys.has(key) && !selectedIds.includes(item.id)) {
+            seenKeys.add(key);
+            merged.push(item);
+          }
+        });
+
+        statusEl.textContent = merged.length
+          ? `Showing ${merged.length} matching places worldwide`
+          : `No matching city or town found for "${q}"`;
+        renderRows(merged);
+      } catch (_) {
+        if (seq !== searchSeq) return;
+        statusEl.textContent = "Offline or search unavailable — showing built-in & saved places";
+        renderRows(localMatches);
+      }
+    }
+
     document.getElementById("btn-add").onclick = () => {
       searchInput.value = "";
-      paintCityList();
       drawer.classList.add("open");
+      handleSearch("");
       setTimeout(() => searchInput.focus(), 50);
     };
     document.getElementById("close-drawer").onclick = () => drawer.classList.remove("open");
-    searchInput.oninput = () => paintCityList(searchInput.value);
+    searchInput.oninput = () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => handleSearch(searchInput.value), 180);
+    };
 
     document.getElementById("unit-toggle").onclick = function() {
       useFahrenheit = !useFahrenheit;
@@ -1141,7 +1218,6 @@
 
     window.addEventListener("resize", drawMapAndPins);
 
-    // Boot
     renderDials();
     fetchAllWeather();
     requestAnimationFrame(animateHands);
