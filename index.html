@@ -657,7 +657,6 @@
     ];
     let conditionTestIndex = -1;
 
-    // Accurate UTC epoch sunrise/sunset calculator for any (lat, lon) on a given date
     function getSolarDaylightState(nowMs, lat, lon) {
       const date = new Date(nowMs);
       const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
@@ -685,8 +684,8 @@
         const cosDec = Math.cos(Math.asin(sinDec));
         const cosH = (Math.cos(zenith) - (sinDec * Math.sin(lat * deg2rad))) / (cosDec * Math.cos(lat * deg2rad));
 
-        if (cosH > 1) return null; // Polar night
-        if (cosH < -1) return "POLAR_DAY"; // Midnight sun
+        if (cosH > 1) return null;
+        if (cosH < -1) return "POLAR_DAY";
 
         const H = (isSunrise ? (360 - rad2deg * Math.acos(cosH)) : (rad2deg * Math.acos(cosH))) / 15;
         const T = H + RA - (0.06571 * t) - 6.622;
@@ -700,7 +699,6 @@
       if (sr === "POLAR_DAY" || ss === "POLAR_DAY") return true;
       if (sr === null || ss === null) return false;
 
-      // Handle wrap around midnight UTC
       if (ss > sr) {
         return nowMs >= sr && nowMs < ss;
       } else {
