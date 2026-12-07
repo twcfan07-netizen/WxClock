@@ -40,7 +40,7 @@
     }
 
     .topbar {
-      height: 46px;
+      height: 44px;
       background: rgba(255, 255, 255, 0.96);
       border-bottom: 1px solid var(--hairline);
       display: flex;
@@ -59,13 +59,13 @@
       font-weight: 500;
       cursor: pointer;
       padding: 5px;
-      min-width: 54px;
+      min-width: 50px;
       text-align: left;
     }
 
     .topbar-btn.add {
       text-align: right;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 300;
       line-height: 1;
     }
@@ -81,7 +81,7 @@
     }
 
     .topbar-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
@@ -90,7 +90,7 @@
       display: none;
       align-items: center;
       gap: 8px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       background: #f8f9fb;
       border-bottom: 1px solid var(--hairline);
       flex-shrink: 0;
@@ -102,12 +102,12 @@
     }
 
     .strip-search {
-      width: 148px;
+      width: 142px;
       flex-shrink: 0;
-      padding: 6px 9px;
+      padding: 5px 8px;
       border: 1px solid #d4d8e0;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       background: #fff;
       color: var(--ink);
       outline: none;
@@ -170,23 +170,23 @@
     }
 
     .clock-stage {
-      flex: 0.85;
-      min-height: 112px;
+      flex: 0.72;
+      min-height: 94px;
       background: var(--surface);
       border-bottom: 1px solid var(--hairline);
       overflow-y: auto;
-      padding: 10px;
+      padding: 8px 10px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 9px;
+      grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+      gap: 8px;
       align-content: start;
     }
 
     .dial-card {
       background: #fafafa;
       border: 1px solid #eceef2;
-      border-radius: 12px;
-      padding: 8px 6px;
+      border-radius: 11px;
+      padding: 7px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -267,9 +267,9 @@
     }
 
     .dial-svg-box {
-      width: 84px;
-      height: 84px;
-      margin-bottom: 5px;
+      width: 86px;
+      height: 86px;
+      margin-bottom: 4px;
       pointer-events: none;
     }
 
@@ -290,15 +290,6 @@
       pointer-events: none;
     }
 
-    .dial-digital {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 1px;
-      pointer-events: none;
-    }
-
     .dial-meta {
       font-size: 10.5px;
       color: var(--muted);
@@ -308,7 +299,7 @@
     }
 
     .map-pane {
-      flex: 1.4;
+      flex: 1.55;
       min-height: 0;
       position: relative;
       background: #141921;
@@ -342,59 +333,48 @@
       height: 6px;
       border-radius: 50%;
       background: #ff3b30;
-      border: 1.3px solid #ffffff;
+      border: 1.2px solid #ffffff;
       transform: translate(-50%, -50%);
       box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
     }
 
-    .city-badge {
+    .weather-badge {
       position: absolute;
       transform: translate(-50%, -50%);
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(15, 19, 26, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      gap: 4px;
+      background: rgba(15, 19, 26, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 7px;
-      padding: 3px 7px;
+      padding: 2px 6px;
       color: #ffffff;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
 
-    .sun-moon-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .sun-moon-dot.day {
-      background: #ffd60a;
-      box-shadow: 0 0 6px rgba(255, 214, 10, 0.75);
-    }
-
-    .sun-moon-dot.night {
-      background: #8e9aaf;
-      box-shadow: inset -2px -1px 0 #1f2633;
-    }
-
-    .city-badge-text {
+    .weather-badge-text {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      line-height: 1.1;
+      align-items: flex-end;
+      line-height: 1.08;
     }
 
-    .city-badge-name {
+    .weather-badge-city {
       font-size: 11px;
       font-weight: 600;
     }
 
-    .city-badge-time {
+    .weather-badge-sub {
       font-size: 9.5px;
       color: #d6dbe3;
+    }
+
+    .weather-badge-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
     }
 
     .map-controls {
@@ -415,6 +395,11 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .map-pill.active {
+      border-color: var(--accent);
+      background: rgba(255, 59, 48, 0.88);
     }
   </style>
 </head>
@@ -448,15 +433,60 @@
         <canvas id="world-canvas"></canvas>
         <div class="pins-layer" id="pins-layer"></div>
         <div class="map-controls">
-          <button class="map-pill" id="format-toggle" title="Toggle 12-hour / 24-hour">12H</button>
+          <button class="map-pill" id="cond-cycle" title="Cycle Bubba Weather conditions">Live Conds</button>
+          <button class="map-pill" id="unit-toggle" title="Toggle °F / °C">°F</button>
         </div>
       </section>
     </main>
   </div>
 
   <script>
+    const ICON_BASE = "https://raw.githubusercontent.com/twcfan07-netizen/Bubba-Weather/main/";
     const LAT_TOP = 84;
     const LAT_BOT = -78;
+
+    const BUBBA_ICONS = {
+      blizzard: "blizzard.png",
+      clear: "clear.png",
+      cloudyDay: "cloudy (1).png",
+      cloudyNight: "cloudy.png",
+      drizzle: "drizzle.png",
+      flurries: "flurries.png",
+      fog: "fog.png",
+      frigid: "frigid.png",
+      frozenMix: "frozen mix.png",
+      frzRain: "frz rain.png",
+      hail: "hail.png",
+      haze: "haze.png",
+      heavyRain: "heavy rain.png",
+      heavySnow: "heavy snow.png",
+      isolatedThunderstormDay: "isolated thunderstorm (1).png",
+      isolatedThunderstormNight: "isolated thunderstorm.png",
+      lightRain: "light rain.png",
+      lightSnow: "light snow.png",
+      moonShower: "moon shower.png",
+      mostlyClear: "mostly clear.png",
+      mostlyCloudy: "mostly cloudy.png",
+      mostlySunny: "mostly sunny.png",
+      partlyCloudyDay: "Partly Cloudy.png",
+      partlyCloudyNight: "partly cloudy.png",
+      partlySunny: "partly sunny.png",
+      rain: "rain.png",
+      scatteredThunderstorm: "scattered thunderstorm.png",
+      severeThunderstorm: "thunderstorm.png",
+      sleet: "sleet.png",
+      smoke: "smoke.png",
+      snow: "snow.png",
+      snowShower: "snow shower.png",
+      sunRain: "sun rain.png",
+      sunShower: "sun shower.png",
+      sunny: "sunny.png",
+      sweltering: "sweltering.png",
+      thundersnow: "thundersnow.png",
+      thunderstorm: "thunderstorm.png",
+      windy: "windy.png",
+      wintryMix: "frozen mix.png"
+    };
 
     const RAW_ENTRIES = [
       ["Tokyo", "Japan", "Asia/Tokyo", 35.6762, 139.6503, 37400000],
@@ -473,46 +503,24 @@
       ["Chicago", "United States", "America/Chicago", 41.8781, -87.6298, 8900000],
       ["Miami", "United States", "America/New_York", 25.7617, -80.1918, 6200000],
       ["Denver", "United States", "America/Denver", 39.7392, -104.9903, 3000000],
+      ["Fort Mill, SC", "United States", "America/New_York", 35.0074, -80.9451, 35000],
       ["Charlotte, NC", "United States", "America/New_York", 35.2271, -80.8431, 2750000],
       ["Seattle", "United States", "America/Los_Angeles", 47.6062, -122.3321, 4100000],
       ["Honolulu", "United States", "Pacific/Honolulu", 21.3069, -157.8583, 1000000],
       ["Anchorage", "United States", "America/Anchorage", 61.2181, -149.9003, 290000],
-      ["Buenos Aires", "Argentina", "America/Argentina/Buenos_Aires", -34.6037, -58.3816, 15500000],
-      ["Lagos", "Nigeria", "Africa/Lagos", 6.5244, 3.3792, 15900000],
-      ["Istanbul", "Turkey", "Europe/Istanbul", 41.0082, 28.9784, 15800000],
-      ["Manila", "Philippines", "Asia/Manila", 14.5995, 120.9842, 14600000],
-      ["Moscow", "Russia", "Europe/Moscow", 55.7558, 37.6173, 13100000],
       ["Paris", "France", "Europe/Paris", 48.8566, 2.3522, 11200000],
-      ["Jakarta", "Indonesia", "Asia/Jakarta", -6.2088, 106.8456, 10700000],
       ["London", "United Kingdom", "Europe/London", 51.5072, -0.1276, 9600000],
-      ["Seoul", "South Korea", "Asia/Seoul", 37.5665, 126.9780, 9900000],
-      ["Bangkok", "Thailand", "Asia/Bangkok", 13.7563, 100.5018, 11000000],
-      ["Bogotá", "Colombia", "America/Bogota", 4.7110, -74.0721, 11500000],
-      ["Lima", "Peru", "America/Lima", -12.0464, -77.0428, 11200000],
-      ["Hong Kong", "China / SAR", "Asia/Hong_Kong", 22.3193, 114.1694, 7500000],
-      ["Riyadh", "Saudi Arabia", "Asia/Riyadh", 24.7136, 46.6753, 7700000],
-      ["Madrid", "Spain", "Europe/Madrid", 40.4168, -3.7038, 6700000],
-      ["Toronto", "Canada", "America/Toronto", 43.6532, -79.3832, 6400000],
-      ["Vancouver", "Canada", "America/Vancouver", 49.2827, -123.1207, 2700000],
-      ["Singapore", "Singapore", "Asia/Singapore", 1.3521, 103.8198, 6000000],
-      ["Johannesburg", "South Africa", "Africa/Johannesburg", -26.2041, 28.0473, 6100000],
       ["Sydney", "Australia", "Australia/Sydney", -33.8688, 151.2093, 5400000],
       ["Melbourne", "Australia", "Australia/Melbourne", -37.8136, 144.9631, 5200000],
-      ["Nairobi", "Kenya", "Africa/Nairobi", -1.2921, 36.8219, 5300000],
-      ["Rome", "Italy", "Europe/Rome", 41.9028, 12.4964, 4300000],
-      ["Berlin", "Germany", "Europe/Berlin", 52.5200, 13.4050, 3750000],
-      ["Dubai", "UAE", "Asia/Dubai", 25.2048, 55.2708, 3650000],
-      ["Athens", "Greece", "Europe/Athens", 37.9838, 23.7275, 3150000],
-      ["Lisbon", "Portugal", "Europe/Lisbon", 38.7223, -9.1393, 2950000],
-      ["Stockholm", "Sweden", "Europe/Stockholm", 59.3293, 18.0686, 1650000],
-      ["Auckland", "New Zealand", "Pacific/Auckland", -36.8509, 174.7645, 1680000],
+      ["Rikitea", "French Polynesia (FR)", "Pacific/Gambier", -23.1222, -134.9700, 500],
       ["Reykjavik", "Iceland", "Atlantic/Reykjavik", 64.1466, -21.9426, 140000],
-      ["Papeete", "French Polynesia", "Pacific/Tahiti", -17.5516, -149.5585, 136000],
-      ["Rikitea", "French Polynesia", "Pacific/Gambier", -23.1222, -134.9700, 500],
-      ["Nuuk", "Greenland", "America/Nuuk", 64.1814, -51.6941, 19600]
+      ["Cape Town", "South Africa", "Africa/Johannesburg", -33.9249, 18.4241, 4900000],
+      ["Singapore", "Singapore", "Asia/Singapore", 1.3521, 103.8198, 6000000],
+      ["Toronto", "Canada", "America/Toronto", 43.6532, -79.3832, 6400000],
+      ["Buenos Aires", "Argentina", "America/Argentina/Buenos_Aires", -34.6037, -58.3816, 15500000]
     ];
 
-    const customCities = JSON.parse(localStorage.getItem("wc_pure_custom_v1") || "[]");
+    const customCities = JSON.parse(localStorage.getItem("wc_bubba_custom_v1") || "[]");
     const BUILTIN_CITIES = RAW_ENTRIES
       .sort((a, b) => b[5] - a[5])
       .map((r, i) => ({
@@ -539,55 +547,330 @@
       return hit ? hit.id : CITIES[0].id;
     }
 
-    let selectedIds = JSON.parse(localStorage.getItem("wc_pure_ids_v1")) || [
-      findCityIdByName("Charlotte, NC"),
+    let selectedIds = JSON.parse(localStorage.getItem("wc_bubba_ids_v1")) || [
+      findCityIdByName("Fort Mill, SC"),
       findCityIdByName("New York"),
       findCityIdByName("London"),
       findCityIdByName("Paris"),
       findCityIdByName("Tokyo"),
-      findCityIdByName("Sydney")
+      findCityIdByName("Melbourne")
     ];
 
-    let use24Hour = JSON.parse(localStorage.getItem("wc_pure_24h_v1") ?? "false");
+    let useFahrenheit = JSON.parse(localStorage.getItem("wc_bubba_use_f_v1") ?? "true");
+    let weatherMap = {};
     let editMode = false;
     let searchTimer = null;
     let searchSeq = 0;
     let draggedId = null;
 
-    function getCityTimeParts(now, tz) {
+    // Test conditions matched to Bubba Weather's °F & mph rules
+    const BUBBA_CONDITIONS = [
+      { code: 0, label: "Clear", tempF: 68, windMph: 5 },
+      { code: 1, label: "Mostly Clear", tempF: 66, windMph: 7 },
+      { code: 2, label: "Partly Cloudy", tempF: 65, windMph: 8 },
+      { code: 3, label: "Cloudy", tempF: 58, windMph: 9 },
+      { code: 45, label: "Fog", tempF: 48, windMph: 3 },
+      { code: 51, label: "Drizzle", tempF: 52, windMph: 8 },
+      { code: 56, label: "Freezing Rain", tempF: 26, windMph: 10 },
+      { code: 80, label: "Sun Shower", tempF: 64, windMph: 12 },
+      { code: 63, label: "Rain", tempF: 55, windMph: 14 },
+      { code: 65, label: "Heavy Rain", tempF: 54, windMph: 20 },
+      { code: 61, label: "Sleet", tempF: 32, windMph: 11 },
+      { code: 71, label: "Wintry Mix", tempF: 30, windMph: 12 },
+      { code: 71, label: "Light Snow", tempF: 24, windMph: 8 },
+      { code: 73, label: "Snow", tempF: 22, windMph: 11 },
+      { code: 75, label: "Heavy Snow", tempF: 20, windMph: 16 },
+      { code: 77, label: "Flurries", tempF: 25, windMph: 9 },
+      { code: 95, label: "Thunderstorm", tempF: 76, windMph: 22 },
+      { code: 96, label: "Scattered Thunderstorm", tempF: 74, windMph: 18 },
+      { code: 99, label: "Severe Thunderstorm", tempF: 78, windMph: 24 },
+      { code: 0, label: "Windy", tempF: 60, windMph: 30 },
+      { code: 0, label: "Frigid", tempF: 10, windMph: 7 },
+      { code: 0, label: "Sweltering", tempF: 98, windMph: 6 }
+    ];
+    let conditionTestIndex = -1;
+
+    function parseLocalTimestamp(isoLike) {
+      if (!isoLike || typeof isoLike !== "string") return NaN;
+      const match = isoLike.match(
+        /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/
+      );
+      if (!match) return Date.parse(isoLike);
+      return Date.UTC(
+        Number(match[1]),
+        Number(match[2]) - 1,
+        Number(match[3]),
+        Number(match[4] || 0),
+        Number(match[5] || 0),
+        Number(match[6] || 0)
+      );
+    }
+
+    function isDayForTimestamp(targetTs, dailyTimes = [], dailySunrises = [], dailySunsets = []) {
+      if (Number.isNaN(targetTs) || !Array.isArray(dailyTimes) || dailyTimes.length === 0) {
+        return true;
+      }
+      const targetDate = new Date(targetTs);
+      const y = targetDate.getUTCFullYear();
+      const m = String(targetDate.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(targetDate.getUTCDate()).padStart(2, "0");
+      const dayKey = `${y}-${m}-${d}`;
+
+      let dayIdx = dailyTimes.findIndex((t) => String(t).startsWith(dayKey));
+      if (dayIdx === -1) dayIdx = dailyTimes.length > 1 ? 1 : 0;
+
+      const sunriseTs = parseLocalTimestamp(dailySunrises[dayIdx]);
+      const sunsetTs = parseLocalTimestamp(dailySunsets[dayIdx]);
+
+      if (!Number.isNaN(sunriseTs) && !Number.isNaN(sunsetTs)) {
+        return targetTs >= sunriseTs && targetTs < sunsetTs;
+      }
+      const hour = targetDate.getUTCHours();
+      return hour >= 6 && hour < 18;
+    }
+
+    function getCityLocalHour(now, tz) {
       try {
-        const parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: tz,
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-          hour12: false
-        }).formatToParts(now);
-        const h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
-        const m = parseInt(parts.find(p => p.type === "minute").value, 10);
-        const s = parseInt(parts.find(p => p.type === "second").value, 10);
-        return { h, m, s };
+        return parseInt(
+          new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            hour: "numeric",
+            hour12: false
+          }).format(now),
+          10
+        ) % 24;
       } catch (_) {
-        return { h: now.getHours(), m: now.getMinutes(), s: now.getSeconds() };
+        return now.getHours();
       }
     }
 
-    function formatCityTime(now, tz) {
-      try {
-        return new Intl.DateTimeFormat("en-US", {
-          timeZone: tz,
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: !use24Hour
-        }).format(now);
-      } catch (_) {
-        return "—";
-      }
+    function isCityDaytime(now, wData, city) {
+      if (wData && typeof wData.isDay === "boolean") return wData.isDay;
+      const hr24 = getCityLocalHour(now, city ? city.tz : undefined);
+      return hr24 >= 6 && hr24 < 18;
     }
 
-    function isCityDaytime(now, tz) {
-      const { h } = getCityTimeParts(now, tz);
-      return h >= 6 && h < 18;
+    // Exact Bubba Weather precipitation override logic
+    function classifyPrecipitationOverride({
+      precip = 0,
+      rain = 0,
+      showers = 0,
+      snowfall = 0,
+      tempF = null,
+      isDay = true
+    }) {
+      const hasTemp = typeof tempF === "number" && !Number.isNaN(tempF);
+      const totalLiquid = Math.max(Number(precip) || 0, (Number(rain) || 0) + (Number(showers) || 0));
+      const snowVal = Number(snowfall) || 0;
+      const showerVal = Number(showers) || 0;
+
+      if (snowVal > 0 && totalLiquid > snowVal * 0.25) {
+        return hasTemp && tempF >= 29 && tempF <= 34 ? "Sleet" : "Wintry Mix";
+      }
+      if (snowVal > 0) {
+        if (hasTemp && tempF >= 29 && tempF <= 34) return "Sleet";
+        return snowVal >= 0.15 ? "Heavy Snow" : snowVal >= 0.04 ? "Snow" : "Light Snow";
+      }
+
+      if (totalLiquid > 0) {
+        if (hasTemp) {
+          if (tempF >= 29 && tempF <= 34) return "Sleet";
+          if (tempF >= 28 && tempF <= 35) return "Wintry Mix";
+          if (tempF < 28) return totalLiquid >= 0.1 ? "Snow" : "Light Snow";
+        }
+        if (totalLiquid >= 0.2) return "Heavy Rain";
+        if (showerVal > 0 && showerVal >= (Number(rain) || 0) && totalLiquid < 0.08) {
+          return isDay ? "Sun Shower" : "Moon Shower";
+        }
+        if (totalLiquid >= 0.04) return "Rain";
+        return "Light Rain";
+      }
+
+      return null;
+    }
+
+    // Exact Bubba Weather weatherCodeToCondition (°F and mph)
+    function weatherCodeToCondition(code, tempF = null, windMph = null, livePrecip = null) {
+      const hasTemp = typeof tempF === "number" && !Number.isNaN(tempF);
+      const hasWind = typeof windMph === "number" && !Number.isNaN(windMph);
+
+      if (hasTemp && tempF <= 15) return "Frigid";
+      if (hasTemp && tempF >= 95) return "Sweltering";
+
+      if (livePrecip && [0, 1, 2, 3, 45, 48].includes(code)) {
+        const override = classifyPrecipitationOverride({
+          ...livePrecip,
+          tempF
+        });
+        if (override) return override;
+      }
+
+      const sleetOrFrzCodes = [56, 57, 66, 67, 77];
+      const rainOrShowerCodes = [51, 53, 55, 61, 63, 65, 80, 81, 82];
+      const snowOrMixCodes = [56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86];
+
+      if (hasTemp) {
+        if (sleetOrFrzCodes.includes(code) && tempF >= 29 && tempF <= 34) {
+          return "Sleet";
+        }
+        if (rainOrShowerCodes.includes(code) && tempF >= 31 && tempF <= 33) {
+          return "Sleet";
+        }
+        if (snowOrMixCodes.includes(code) && tempF >= 28 && tempF <= 35) {
+          return "Wintry Mix";
+        }
+      }
+
+      if (hasWind && windMph >= 25) return "Windy";
+
+      const map = {
+        0: "Clear",
+        1: "Mostly Clear",
+        2: "Partly Cloudy",
+        3: "Cloudy",
+        45: "Fog",
+        48: "Fog",
+        51: "Drizzle",
+        53: "Drizzle",
+        55: "Drizzle",
+        56: "Freezing Rain",
+        57: "Freezing Rain",
+        61: "Light Rain",
+        63: "Rain",
+        65: "Heavy Rain",
+        66: "Freezing Rain",
+        67: "Freezing Rain",
+        71: "Light Snow",
+        73: "Snow",
+        75: "Heavy Snow",
+        77: "Flurries",
+        80: "Sun Shower",
+        81: "Sun Shower",
+        82: "Heavy Rain",
+        85: "Snow Shower",
+        86: "Heavy Snow",
+        95: "Thunderstorm",
+        96: "Scattered Thunderstorm",
+        99: "Severe Thunderstorm"
+      };
+      return map[code] || "Partly Cloudy";
+    }
+
+    // Exact Bubba Weather getBubbaIconFile
+    function getBubbaIconFile(conditionText = "", isDay = true) {
+      const dayFlag = isDay !== false;
+      const key = String(conditionText).toLowerCase();
+
+      if (key.includes("blizzard")) return BUBBA_ICONS.blizzard;
+      if (key.includes("frigid")) return BUBBA_ICONS.frigid;
+      if (key.includes("sweltering")) return BUBBA_ICONS.sweltering;
+      if (key.includes("thundersnow")) return BUBBA_ICONS.thundersnow;
+      if (key.includes("severe")) return BUBBA_ICONS.severeThunderstorm;
+      if (key.includes("scattered")) return BUBBA_ICONS.scatteredThunderstorm;
+      if (key.includes("isolated")) {
+        return dayFlag ? BUBBA_ICONS.isolatedThunderstormDay : BUBBA_ICONS.isolatedThunderstormNight;
+      }
+      if (key.includes("thunder")) return BUBBA_ICONS.thunderstorm;
+
+      if (key.includes("moon shower")) return BUBBA_ICONS.moonShower;
+      if (key.includes("sun shower") || key.includes("rain shower")) {
+        return dayFlag ? BUBBA_ICONS.sunShower : BUBBA_ICONS.moonShower;
+      }
+      if (key.includes("sun rain")) {
+        return dayFlag ? BUBBA_ICONS.sunRain : BUBBA_ICONS.rain;
+      }
+      if (key.includes("snow shower")) return BUBBA_ICONS.snowShower;
+      if (key.includes("freezing") || key.includes("frz")) return BUBBA_ICONS.frzRain;
+      if (key.includes("sleet")) return BUBBA_ICONS.sleet;
+      if (key.includes("wintry") || key.includes("frozen")) return BUBBA_ICONS.frozenMix;
+      if (key.includes("hail")) return BUBBA_ICONS.hail;
+      if (key.includes("flurries")) return BUBBA_ICONS.flurries;
+      if (key.includes("heavy snow")) return BUBBA_ICONS.heavySnow;
+      if (key.includes("light snow")) return BUBBA_ICONS.lightSnow;
+      if (key.includes("snow")) return BUBBA_ICONS.snow;
+      if (key.includes("heavy rain")) return BUBBA_ICONS.heavyRain;
+      if (key.includes("light rain")) return BUBBA_ICONS.lightRain;
+      if (key.includes("drizzle")) return BUBBA_ICONS.drizzle;
+      if (key.includes("rain")) return BUBBA_ICONS.rain;
+      if (key.includes("fog")) return BUBBA_ICONS.fog;
+      if (key.includes("haze")) return BUBBA_ICONS.haze;
+      if (key.includes("smoke")) return BUBBA_ICONS.smoke;
+      if (key.includes("wind")) return BUBBA_ICONS.windy;
+
+      if (key.includes("mostly cloudy")) return BUBBA_ICONS.mostlyCloudy;
+      if (key.includes("partly cloudy")) {
+        return dayFlag ? BUBBA_ICONS.partlyCloudyDay : BUBBA_ICONS.partlyCloudyNight;
+      }
+      if (key.includes("mostly sunny")) {
+        return dayFlag ? BUBBA_ICONS.mostlySunny : BUBBA_ICONS.mostlyClear;
+      }
+      if (key.includes("partly sunny")) {
+        return dayFlag ? BUBBA_ICONS.partlySunny : BUBBA_ICONS.partlyCloudyNight;
+      }
+      if (key.includes("mostly clear")) {
+        return dayFlag ? BUBBA_ICONS.mostlySunny : BUBBA_ICONS.mostlyClear;
+      }
+      if (key.includes("cloudy")) {
+        return dayFlag ? BUBBA_ICONS.cloudyDay : BUBBA_ICONS.cloudyNight;
+      }
+      if (key.includes("sunny")) {
+        return dayFlag ? BUBBA_ICONS.sunny : BUBBA_ICONS.clear;
+      }
+      if (key.includes("clear")) {
+        return dayFlag ? BUBBA_ICONS.sunny : BUBBA_ICONS.clear;
+      }
+
+      return dayFlag ? BUBBA_ICONS.partlyCloudyDay : BUBBA_ICONS.partlyCloudyNight;
+    }
+
+    function formatTempFromF(tempF) {
+      if (typeof tempF !== "number" || Number.isNaN(tempF)) return "—";
+      if (useFahrenheit) return `${Math.round(tempF)}°F`;
+      const c = Math.round(((tempF - 32) * 5) / 9);
+      return `${c}°C`;
+    }
+
+    async function fetchAllWeather() {
+      const cities = selectedIds.map(id => CITIES.find(c => c.id === id)).filter(Boolean);
+      if (!cities.length) return;
+
+      const lats = cities.map(c => c.lat).join(",");
+      const lons = cities.map(c => c.lon).join(",");
+      const url =
+        `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
+        `&current=temperature_2m,precipitation,rain,showers,snowfall,weather_code,wind_speed_10m` +
+        `&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : [data];
+
+        rows.forEach((entry, idx) => {
+          const city = cities[idx];
+          if (!city || !entry || !entry.current) return;
+
+          const cur = entry.current;
+          const dailyTimes = entry.daily?.time || [];
+          const dailySunrises = entry.daily?.sunrise || [];
+          const dailySunsets = entry.daily?.sunset || [];
+          const nowTs = cur.time ? parseLocalTimestamp(cur.time) : Date.now();
+          const dayBySun = isDayForTimestamp(nowTs, dailyTimes, dailySunrises, dailySunsets);
+
+          weatherMap[city.id] = {
+            tempF: Number(cur.temperature_2m),
+            windMph: Number(cur.wind_speed_10m),
+            code: Number(cur.weather_code),
+            precip: Number(cur.precipitation || 0),
+            rain: Number(cur.rain || 0),
+            showers: Number(cur.showers || 0),
+            snowfall: Number(cur.snowfall || 0),
+            isDay: dayBySun
+          };
+        });
+      } catch (_) {}
+
+      renderDials();
     }
 
     const LAND_POLYGONS = [
@@ -637,16 +920,6 @@
       ctx.fillStyle = oceanGrad;
       ctx.fillRect(0, 0, w, h);
 
-      for (let hr = 1; hr < 24; hr++) {
-        const x = (hr / 24) * w;
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
       ctx.fillStyle = "#5c6576";
       ctx.strokeStyle = "#818ca1";
       ctx.lineWidth = 0.85;
@@ -686,15 +959,6 @@
       ctx.fillStyle = "rgba(7, 9, 14, 0.48)";
       ctx.fill();
 
-      ctx.beginPath();
-      termPts.forEach(([px, py], idx) => {
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.strokeStyle = "rgba(255, 178, 92, 0.28)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
       ctx.restore();
     }
 
@@ -714,11 +978,11 @@
         .filter(Boolean)
         .map(city => {
           const [ax, ay] = project(city.lon, city.lat, w, h);
-          return { city, ax, ay, bx: ax, by: ay - 22 };
+          return { city, ax, ay, bx: ax, by: ay - 24 };
         });
 
-      const boxW = 108;
-      const boxH = 30;
+      const boxW = 122;
+      const boxH = 34;
       for (let iter = 0; iter < 40; iter++) {
         for (let i = 0; i < items.length; i++) {
           for (let j = i + 1; j < items.length; j++) {
@@ -744,8 +1008,8 @@
           }
         }
         items.forEach(it => {
-          it.bx = Math.max(58, Math.min(w - 58, it.bx));
-          it.by = Math.max(20, Math.min(h - 18, it.by));
+          it.bx = Math.max(64, Math.min(w - 64, it.bx));
+          it.by = Math.max(22, Math.min(h - 20, it.by));
         });
       }
 
@@ -757,13 +1021,13 @@
         line.setAttribute("y1", it.ay.toFixed(1));
         line.setAttribute("x2", it.bx.toFixed(1));
         line.setAttribute("y2", it.by.toFixed(1));
-        line.setAttribute("stroke", "rgba(255, 255, 255, 0.5)");
+        line.setAttribute("stroke", "rgba(255, 255, 255, 0.55)");
         line.setAttribute("stroke-width", "1");
         svg.appendChild(line);
       });
       layer.appendChild(svg);
 
-      items.forEach(it => {
+      items.forEach((it, idx) => {
         const { city, ax, ay, bx, by } = it;
 
         const dot = document.createElement("div");
@@ -772,19 +1036,56 @@
         dot.style.top = `${ay.toFixed(1)}px`;
         layer.appendChild(dot);
 
-        const isDay = isCityDaytime(now, city.tz);
-        const timeLabel = formatCityTime(now, city.tz);
+        let timeLabel = "—";
+        try {
+          timeLabel = new Intl.DateTimeFormat("en-US", {
+            timeZone: city.tz, hour: "numeric", minute: "2-digit", hour12: true
+          }).format(now);
+        } catch (_) {}
+
+        const wData = weatherMap[city.id] || {
+          tempF: 68,
+          windMph: 8,
+          code: 2,
+          precip: 0,
+          rain: 0,
+          showers: 0,
+          snowfall: 0,
+          isDay: isCityDaytime(now, null, city)
+        };
+
+        const dayBySun = isCityDaytime(now, wData, city);
+        const sample = conditionTestIndex >= 0
+          ? BUBBA_CONDITIONS[(conditionTestIndex + idx) % BUBBA_CONDITIONS.length]
+          : null;
+
+        const activeCode = sample ? sample.code : wData.code;
+        const activeTempF = sample ? sample.tempF : wData.tempF;
+        const activeWindMph = sample ? sample.windMph : wData.windMph;
+        const livePrecip = sample
+          ? { precip: 0, rain: 0, showers: 0, snowfall: 0, isDay: dayBySun }
+          : {
+              precip: wData.precip,
+              rain: wData.rain,
+              showers: wData.showers,
+              snowfall: wData.snowfall,
+              isDay: dayBySun
+            };
+
+        const condition = weatherCodeToCondition(activeCode, activeTempF, activeWindMph, livePrecip);
+        const iconFile = getBubbaIconFile(condition, dayBySun);
 
         const badge = document.createElement("div");
-        badge.className = "city-badge";
+        badge.className = "weather-badge";
         badge.style.left = `${bx.toFixed(1)}px`;
         badge.style.top = `${by.toFixed(1)}px`;
+        badge.title = `${city.name} · ${condition} (${dayBySun ? "Day" : "Night"})`;
         badge.innerHTML = `
-          <span class="sun-moon-dot ${isDay ? "day" : "night"}"></span>
-          <div class="city-badge-text">
-            <span class="city-badge-name">${city.name}</span>
-            <span class="city-badge-time">${timeLabel}</span>
+          <div class="weather-badge-text">
+            <span class="weather-badge-city">${city.name}</span>
+            <span class="weather-badge-sub">${timeLabel} · ${formatTempFromF(activeTempF)}</span>
           </div>
+          <img class="weather-badge-icon" src="${ICON_BASE + encodeURI(iconFile)}" alt="${condition}" />
         `;
         layer.appendChild(badge);
       });
@@ -838,7 +1139,7 @@
     }
 
     function saveOrderAndRender() {
-      localStorage.setItem("wc_pure_ids_v1", JSON.stringify(selectedIds));
+      localStorage.setItem("wc_bubba_ids_v1", JSON.stringify(selectedIds));
       renderDials();
     }
 
@@ -861,7 +1162,7 @@
         const city = CITIES.find(c => c.id === id);
         if (!city) return;
 
-        const isNight = !isCityDaytime(now, city.tz);
+        const isNight = !isCityDaytime(now, weatherMap[city.id], city);
         const card = document.createElement("div");
         card.className = "dial-card";
         card.dataset.id = city.id;
@@ -876,7 +1177,6 @@
           </div>
           <div class="dial-svg-box">${makeDialSvg(isNight)}</div>
           <div class="dial-city">${city.name}</div>
-          <div class="dial-digital">${formatCityTime(now, city.tz)}</div>
           <div class="dial-meta">${diffText(now, city.tz)}</div>
         `;
 
@@ -916,26 +1216,27 @@
       const sec = now.getSeconds() + now.getMilliseconds() / 1000;
 
       document.getElementById("local-clock-sub").textContent = now.toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: !use24Hour
+        hour: "numeric", minute: "2-digit", second: "2-digit"
       });
 
       document.querySelectorAll(".dial-card").forEach(card => {
         const city = CITIES.find(c => c.id === card.dataset.id);
         if (!city) return;
 
-        const { h, m } = getCityTimeParts(now, city.tz);
-        const shouldNight = !(h >= 6 && h < 18);
+        let h = 12, m = 0;
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: city.tz, hour: "numeric", minute: "2-digit", hour12: false
+          }).formatToParts(now);
+          h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
+          m = parseInt(parts.find(p => p.type === "minute").value, 10);
+        } catch (_) {}
 
+        const shouldNight = !isCityDaytime(now, weatherMap[city.id], city);
         if (String(shouldNight) !== card.dataset.night) {
           renderDials();
           return;
         }
-
-        const digitalEl = card.querySelector(".dial-digital");
-        if (digitalEl) digitalEl.textContent = formatCityTime(now, city.tz);
 
         card.querySelector(".s-hand").setAttribute("transform", `rotate(${sec * 6} 100 100)`);
         card.querySelector(".m-hand").setAttribute("transform", `rotate(${(m + sec / 60) * 6} 100 100)`);
@@ -947,7 +1248,7 @@
 
     window.dropCity = id => {
       selectedIds = selectedIds.filter(x => x !== id);
-      localStorage.setItem("wc_pure_ids_v1", JSON.stringify(selectedIds));
+      localStorage.setItem("wc_bubba_ids_v1", JSON.stringify(selectedIds));
       renderDials();
       if (document.getElementById("city-strip-bar").classList.contains("open")) {
         handleSearch(document.getElementById("city-search").value);
@@ -973,17 +1274,18 @@
 
       if (!CITIES.some(c => c.id === target.id)) {
         CITIES.push(target);
-        const savedCustoms = JSON.parse(localStorage.getItem("wc_pure_custom_v1") || "[]");
+        const savedCustoms = JSON.parse(localStorage.getItem("wc_bubba_custom_v1") || "[]");
         savedCustoms.push(target);
-        localStorage.setItem("wc_pure_custom_v1", JSON.stringify(savedCustoms));
+        localStorage.setItem("wc_bubba_custom_v1", JSON.stringify(savedCustoms));
       }
 
       if (!selectedIds.includes(target.id)) {
         selectedIds.push(target.id);
-        localStorage.setItem("wc_pure_ids_v1", JSON.stringify(selectedIds));
+        localStorage.setItem("wc_bubba_ids_v1", JSON.stringify(selectedIds));
       }
 
       renderDials();
+      fetchAllWeather();
       handleSearch(searchInput.value);
     }
 
@@ -1073,20 +1375,36 @@
       searchTimer = setTimeout(() => handleSearch(searchInput.value), 180);
     };
 
-    const fmtBtn = document.getElementById("format-toggle");
-    fmtBtn.textContent = use24Hour ? "24H" : "12H";
-    fmtBtn.onclick = function() {
-      use24Hour = !use24Hour;
-      localStorage.setItem("wc_pure_24h_v1", JSON.stringify(use24Hour));
-      this.textContent = use24Hour ? "24H" : "12H";
-      renderDials();
+    const condBtn = document.getElementById("cond-cycle");
+    condBtn.onclick = function() {
+      conditionTestIndex++;
+      if (conditionTestIndex >= BUBBA_CONDITIONS.length) conditionTestIndex = -1;
+      if (conditionTestIndex === -1) {
+        this.textContent = "Live Conds";
+        this.classList.remove("active");
+      } else {
+        const cur = BUBBA_CONDITIONS[conditionTestIndex];
+        this.textContent = `Cond: ${cur.label}`;
+        this.classList.add("active");
+      }
+      drawMapAndPins();
     };
+
+    document.getElementById("unit-toggle").onclick = function() {
+      useFahrenheit = !useFahrenheit;
+      localStorage.setItem("wc_bubba_use_f_v1", JSON.stringify(useFahrenheit));
+      this.textContent = useFahrenheit ? "°F" : "°C";
+      drawMapAndPins();
+    };
+    document.getElementById("unit-toggle").textContent = useFahrenheit ? "°F" : "°C";
 
     window.addEventListener("resize", drawMapAndPins);
 
     renderDials();
+    fetchAllWeather();
     requestAnimationFrame(animateHands);
     setInterval(drawMapAndPins, 60000);
+    setInterval(fetchAllWeather, 600000);
   </script>
 </body>
 </html>
