@@ -439,7 +439,7 @@
         <canvas id="world-canvas"></canvas>
         <div class="pins-layer" id="pins-layer"></div>
         <div class="map-controls">
-          <button class="map-pill" id="cond-cycle" title="Cycle all weather conditions (Live / All)">Live Conds</button>
+          <button class="map-pill" id="cond-cycle" title="Cycle all Bubba Weather conditions (Live / All)">Live Conds</button>
           <button class="map-pill" id="unit-toggle" title="Toggle °F / °C">°F</button>
         </div>
       </section>
@@ -637,23 +637,28 @@
     let searchSeq = 0;
     let draggedId = null;
 
-    const ALL_CONDITION_CODES = [
-      { code: 0, label: "Clear" },
-      { code: 1, label: "Mostly Clear" },
-      { code: 2, label: "Partly Cloudy" },
-      { code: 3, label: "Overcast" },
-      { code: 45, label: "Fog" },
-      { code: 51, label: "Drizzle" },
-      { code: 56, label: "Frz Rain" },
-      { code: 80, label: "Showers" },
-      { code: 63, label: "Rain" },
-      { code: 65, label: "Heavy Rain" },
-      { code: 71, label: "Light Snow" },
-      { code: 73, label: "Snow" },
-      { code: 75, label: "Heavy Snow" },
-      { code: 77, label: "Flurries" },
-      { code: 95, label: "Thunder" },
-      { code: 96, label: "Hail" }
+    const BUBBA_CONDITIONS = [
+      { code: 0, label: "Clear", tempC: 20, windKmh: 6 },
+      { code: 1, label: "Mostly Clear", tempC: 20, windKmh: 8 },
+      { code: 2, label: "Partly Cloudy", tempC: 19, windKmh: 10 },
+      { code: 3, label: "Overcast", tempC: 14, windKmh: 12 },
+      { code: 45, label: "Fog", tempC: 8, windKmh: 4 },
+      { code: 51, label: "Drizzle", tempC: 11, windKmh: 10 },
+      { code: 56, label: "Frz Rain", tempC: -1, windKmh: 14 },
+      { code: 80, label: "Showers", tempC: 16, windKmh: 18 },
+      { code: 63, label: "Rain", tempC: 13, windKmh: 20 },
+      { code: 65, label: "Heavy Rain", tempC: 12, windKmh: 32 },
+      { code: 68, label: "Sleet", tempC: 1, windKmh: 16 },
+      { code: 69, label: "Wintry Mix", tempC: 0, windKmh: 18 },
+      { code: 71, label: "Light Snow", tempC: -3, windKmh: 12 },
+      { code: 73, label: "Snow", tempC: -5, windKmh: 16 },
+      { code: 75, label: "Heavy Snow", tempC: -7, windKmh: 25 },
+      { code: 77, label: "Flurries", tempC: -2, windKmh: 14 },
+      { code: 95, label: "Thunderstorm", tempC: 24, windKmh: 35 },
+      { code: 96, label: "Hail", tempC: 18, windKmh: 30 },
+      { code: 0, label: "Windy", tempC: 15, windKmh: 48 },
+      { code: 0, label: "Frigid", tempC: -22, windKmh: 10 },
+      { code: 0, label: "Sweltering", tempC: 39, windKmh: 8 }
     ];
     let conditionTestIndex = -1;
 
@@ -716,31 +721,93 @@
       return hr24 >= 6 && hr24 < 18;
     }
 
-    function resolveConditionIcon(code, isDaytime) {
+    function weatherCodeToCondition(code, isDay, tempC = 18, windKmh = 10) {
       const c = Number(code);
-      const day = Boolean(isDaytime);
+      const day = Boolean(isDay);
+      const t = typeof tempC === "number" ? tempC : 18;
+      const w = typeof windKmh === "number" ? windKmh : 10;
 
-      if (c === 0) return day ? "sunny.png" : "clear.png";
-      if (c === 1) return day ? "mostly sunny.png" : "mostly clear.png";
-      if (c === 2) return day ? "partly cloudy.png" : "Partly Cloudy.png";
-      if (c === 3) return "cloudy.png";
-      if (c === 45 || c === 48) return "fog.png";
-      if (c === 51 || c === 53 || c === 55) return "drizzle.png";
-      if (c === 56 || c === 57 || c === 66 || c === 67) return "frz rain.png";
-      if (c === 80) return day ? "sun shower.png" : "moon shower.png";
-      if (c === 81) return day ? "sun shower.png" : "rain.png";
-      if (c === 82) return "heavy rain.png";
-      if (c === 61) return day ? "sun shower.png" : "rain.png";
-      if (c === 63) return "rain.png";
-      if (c === 65) return "heavy rain.png";
-      if (c === 77) return "flurries.png";
-      if (c === 71 || c === 85) return "light snow.png";
-      if (c === 73) return "snow.png";
-      if (c === 75 || c === 86) return "heavy snow.png";
-      if (c === 96 || c === 99) return "hail.png";
-      if (c === 95) return "thunderstorm.png";
+      if (c === 68 || c === 69) return t <= 1 ? "Sleet" : "Wintry Mix";
+      if (c === 56 || c === 57 || c === 66 || c === 67) return "Frz Rain";
+      if (c === 71 || c === 85) return t > 1 ? "Wintry Mix" : "Light Snow";
+      if (c === 73) return t > 1 ? "Wintry Mix" : "Snow";
+      if (c === 75 || c === 86) return t > 1 ? "Wintry Mix" : "Heavy Snow";
+      if (c === 77) return t > 1 ? "Sleet" : "Flurries";
+      if (c === 96 || c === 99) return "Hail";
+      if (c === 95) return "Thunderstorm";
+      if (c === 65 || c === 82) return t <= 2 ? "Sleet" : "Heavy Rain";
+      if (c === 63) return t <= 1 ? "Sleet" : "Rain";
+      if (c === 61 || c === 80 || c === 81) {
+        if (t <= 1) return "Sleet";
+        return c === 80 ? "Showers" : "Rain";
+      }
+      if (c === 51 || c === 53 || c === 55) return t <= 1 ? "Sleet" : "Drizzle";
+      if (c === 45 || c === 48) return "Fog";
+      if (c === 3) return "Overcast";
 
-      return day ? "partly cloudy.png" : "Partly Cloudy.png";
+      if (w >= 40) return "Windy";
+      if (t <= -18) return "Frigid";
+      if (t >= 35) return "Sweltering";
+
+      if (c === 0) return day ? "Sunny" : "Clear";
+      if (c === 1) return day ? "Mostly Sunny" : "Mostly Clear";
+      if (c === 2) return "Partly Cloudy";
+
+      return day ? "Partly Cloudy" : "Partly Cloudy";
+    }
+
+    function getBubbaIconFile(condition, isDay) {
+      const day = Boolean(isDay);
+      switch (condition) {
+        case "Sunny":
+          return "sunny.png";
+        case "Clear":
+          return "clear.png";
+        case "Mostly Sunny":
+          return "mostly sunny.png";
+        case "Mostly Clear":
+          return "mostly clear.png";
+        case "Partly Cloudy":
+          return day ? "partly cloudy.png" : "Partly Cloudy.png";
+        case "Overcast":
+          return "cloudy.png";
+        case "Fog":
+          return "fog.png";
+        case "Drizzle":
+          return "drizzle.png";
+        case "Frz Rain":
+          return "frz rain.png";
+        case "Showers":
+          return day ? "sun shower.png" : "moon shower.png";
+        case "Rain":
+          return day ? "sun shower.png" : "rain.png";
+        case "Heavy Rain":
+          return "heavy rain.png";
+        case "Sleet":
+          return "sleet.png";
+        case "Wintry Mix":
+          return "wintry mix.png";
+        case "Light Snow":
+          return "light snow.png";
+        case "Snow":
+          return "snow.png";
+        case "Heavy Snow":
+          return "heavy snow.png";
+        case "Flurries":
+          return "flurries.png";
+        case "Hail":
+          return "hail.png";
+        case "Thunderstorm":
+          return "thunderstorm.png";
+        case "Windy":
+          return "windy.png";
+        case "Frigid":
+          return "frigid.png";
+        case "Sweltering":
+          return "sweltering.png";
+        default:
+          return day ? "partly cloudy.png" : "Partly Cloudy.png";
+      }
     }
 
     function formatTemp(tempC) {
@@ -753,12 +820,13 @@
       for (const city of list) {
         try {
           const r = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,is_day,weather_code&timezone=auto&temperature_unit=celsius`
+            `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,wind_speed_10m,is_day,weather_code&timezone=auto&temperature_unit=celsius&wind_speed_unit=kmh`
           );
           const json = await r.json();
           if (json.current) {
             weatherMap[city.id] = {
               tempC: json.current.temperature_2m,
+              windKmh: json.current.wind_speed_10m,
               isDay: Number(json.current.is_day) === 1,
               code: Number(json.current.weather_code)
             };
@@ -1074,25 +1142,31 @@
           }).format(now), 10) % 24;
         } catch (_) {}
 
-        const wData = weatherMap[city.id] || { tempC: 18, isDay: hr24 >= 6 && hr24 < 18, code: 0 };
+        const wData = weatherMap[city.id] || { tempC: 18, windKmh: 10, isDay: hr24 >= 6 && hr24 < 18, code: 0 };
         const dayBySun = isDayBySunriseSunset(nowMs, wData, city, hr24);
 
-        const activeCode = conditionTestIndex >= 0
-          ? ALL_CONDITION_CODES[(conditionTestIndex + idx) % ALL_CONDITION_CODES.length].code
-          : wData.code;
+        const sample = conditionTestIndex >= 0
+          ? BUBBA_CONDITIONS[(conditionTestIndex + idx) % BUBBA_CONDITIONS.length]
+          : null;
 
-        const file = resolveConditionIcon(activeCode, dayBySun);
+        const activeCode = sample ? sample.code : wData.code;
+        const activeTempC = sample ? sample.tempC : wData.tempC;
+        const activeWindKmh = sample ? sample.windKmh : wData.windKmh;
+
+        const condition = weatherCodeToCondition(activeCode, dayBySun, activeTempC, activeWindKmh);
+        const file = getBubbaIconFile(condition, dayBySun);
 
         const badge = document.createElement("div");
         badge.className = "weather-badge";
         badge.style.left = `${bx.toFixed(1)}px`;
         badge.style.top = `${by.toFixed(1)}px`;
+        badge.title = `${city.name} · ${condition} (${dayBySun ? "Day" : "Night"})`;
         badge.innerHTML = `
           <div class="weather-badge-text">
             <span class="weather-badge-city">${city.name}</span>
-            <span class="weather-badge-sub">${timeLabel} · ${formatTemp(wData.tempC)}</span>
+            <span class="weather-badge-sub">${timeLabel} · ${formatTemp(activeTempC)}</span>
           </div>
-          <img class="weather-badge-icon" src="${ICON_BASE + encodeURIComponent(file)}" alt="${file}" />
+          <img class="weather-badge-icon" src="${ICON_BASE + encodeURIComponent(file)}" alt="${condition}" />
         `;
         layer.appendChild(badge);
       });
@@ -1404,14 +1478,14 @@
     const condBtn = document.getElementById("cond-cycle");
     condBtn.onclick = function() {
       conditionTestIndex++;
-      if (conditionTestIndex >= ALL_CONDITION_CODES.length) {
+      if (conditionTestIndex >= BUBBA_CONDITIONS.length) {
         conditionTestIndex = -1;
       }
       if (conditionTestIndex === -1) {
         this.textContent = "Live Conds";
         this.classList.remove("active");
       } else {
-        const cur = ALL_CONDITION_CODES[conditionTestIndex];
+        const cur = BUBBA_CONDITIONS[conditionTestIndex];
         this.textContent = `Cond: ${cur.label}`;
         this.classList.add("active");
       }
