@@ -98,14 +98,14 @@
 
     /* Analog Clock Grid */
     .clock-stage {
-      flex: 0.92;
+      flex: 0.9;
       min-height: 0;
       background: var(--surface);
       border-bottom: 1px solid var(--hairline);
       overflow-y: auto;
       padding: 10px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
       gap: 10px;
       align-content: start;
     }
@@ -143,8 +143,8 @@
     }
 
     .dial-svg-box {
-      width: 106px;
-      height: 106px;
+      width: 104px;
+      height: 104px;
       margin-bottom: 5px;
     }
 
@@ -173,10 +173,10 @@
 
     /* Canvas World Map Stage */
     .map-pane {
-      flex: 1.18;
+      flex: 1.22;
       min-height: 0;
       position: relative;
-      background: #171c24;
+      background: #141921;
       overflow: hidden;
     }
 
@@ -218,14 +218,14 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      background: rgba(16, 20, 27, 0.78);
+      background: rgba(15, 19, 26, 0.8);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 7px;
       padding: 2px 6px;
       color: #ffffff;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
 
     .weather-badge-text {
@@ -256,7 +256,7 @@
       top: 10px;
       right: 10px;
       z-index: 15;
-      background: rgba(17, 19, 24, 0.84);
+      background: rgba(17, 19, 24, 0.85);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
@@ -284,8 +284,8 @@
 
     .drawer-box {
       width: 100%;
-      max-width: 420px;
-      max-height: 82vh;
+      max-width: 440px;
+      max-height: 84vh;
       background: #fff;
       border-radius: 14px;
       overflow: hidden;
@@ -333,17 +333,32 @@
       align-items: center;
       cursor: pointer;
       font-size: 14px;
+      gap: 10px;
     }
 
     .drawer-item:hover {
       background: #f4f6fa;
     }
 
-    .drawer-country {
+    .drawer-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-place {
       font-size: 12px;
       color: var(--muted);
-      margin-left: 8px;
-      text-align: right;
+    }
+
+    .drawer-pop {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b5262;
+      background: #eef0f5;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -377,7 +392,7 @@
         <button class="topbar-btn" style="text-align:right;min-width:auto;" id="close-drawer">Done</button>
       </div>
       <div class="search-wrap">
-        <input class="search-input" type="text" id="city-search" placeholder="Search any city or country..." />
+        <input class="search-input" type="text" id="city-search" placeholder="Search city, country, or territory..." />
       </div>
       <ul class="drawer-list" id="city-results"></ul>
     </div>
@@ -386,403 +401,181 @@
   <script>
     const ICON_BASE = "https://raw.githubusercontent.com/twcfan07-netizen/Bubba-Weather/main/";
 
-    // Vertical crop: 76°N to 57°S (crops empty polar regions while keeping exact alignment)
-    const LAT_TOP = 76;
-    const LAT_BOT = -57;
+    // Vertical range 84°N to 78°S so High-Arctic towns & Antarctica sit accurately on the map
+    const LAT_TOP = 84;
+    const LAT_BOT = -78;
 
-    // 380+ Cities covering every country in the world (2+ per country except tiny city-states)
-    // [city, country, ianaTimezone, lat, lon]
-    const CITY_ROWS = [
-      ["Charlotte, NC", "United States", "America/New_York", 35.2271, -80.8431],
-      ["New York", "United States", "America/New_York", 40.7128, -74.0060],
-      ["Chicago", "United States", "America/Chicago", 41.8781, -87.6298],
-      ["Denver", "United States", "America/Denver", 39.7392, -104.9903],
-      ["Los Angeles", "United States", "America/Los_Angeles", 34.0522, -118.2437],
-      ["Miami", "United States", "America/New_York", 25.7617, -80.1918],
-      ["Seattle", "United States", "America/Los_Angeles", 47.6062, -122.3321],
-      ["Honolulu", "United States", "Pacific/Honolulu", 21.3069, -157.8583],
-      ["Anchorage", "United States", "America/Anchorage", 61.2181, -149.9003],
-      ["Kabul", "Afghanistan", "Asia/Kabul", 34.53, 69.17],
-      ["Herat", "Afghanistan", "Asia/Kabul", 34.35, 62.20],
-      ["Tirana", "Albania", "Europe/Tirane", 41.33, 19.82],
-      ["Durrës", "Albania", "Europe/Tirane", 41.32, 19.45],
-      ["Algiers", "Algeria", "Africa/Algiers", 36.75, 3.06],
-      ["Oran", "Algeria", "Africa/Algiers", 35.70, -0.63],
-      ["Andorra la Vella", "Andorra", "Europe/Andorra", 42.51, 1.52],
-      ["Luanda", "Angola", "Africa/Luanda", -8.84, 13.23],
-      ["Huambo", "Angola", "Africa/Luanda", -12.78, 15.74],
-      ["St. John's", "Antigua & Barbuda", "America/Antigua", 17.12, -61.85],
-      ["Buenos Aires", "Argentina", "America/Argentina/Buenos_Aires", -34.60, -58.38],
-      ["Córdoba", "Argentina", "America/Argentina/Cordoba", -31.42, -64.18],
-      ["Yerevan", "Armenia", "Asia/Yerevan", 40.18, 44.51],
-      ["Gyumri", "Armenia", "Asia/Yerevan", 40.79, 43.85],
-      ["Sydney", "Australia", "Australia/Sydney", -33.87, 151.21],
-      ["Melbourne", "Australia", "Australia/Melbourne", -37.81, 144.96],
-      ["Perth", "Australia", "Australia/Perth", -31.95, 115.86],
-      ["Brisbane", "Australia", "Australia/Brisbane", -27.47, 153.03],
-      ["Vienna", "Austria", "Europe/Vienna", 48.21, 16.37],
-      ["Salzburg", "Austria", "Europe/Vienna", 47.80, 13.05],
-      ["Baku", "Azerbaijan", "Asia/Baku", 40.41, 49.87],
-      ["Ganja", "Azerbaijan", "Asia/Baku", 40.68, 46.36],
-      ["Nassau", "Bahamas", "America/Nassau", 25.05, -77.35],
-      ["Freeport", "Bahamas", "America/Nassau", 26.53, -78.70],
-      ["Manama", "Bahrain", "Asia/Bahrain", 26.22, 50.59],
-      ["Riffa", "Bahrain", "Asia/Bahrain", 26.13, 50.56],
-      ["Dhaka", "Bangladesh", "Asia/Dhaka", 23.81, 90.41],
-      ["Chittagong", "Bangladesh", "Asia/Dhaka", 22.36, 91.78],
-      ["Bridgetown", "Barbados", "America/Barbados", 13.10, -59.62],
-      ["Minsk", "Belarus", "Europe/Minsk", 53.90, 27.57],
-      ["Gomel", "Belarus", "Europe/Minsk", 52.43, 30.98],
-      ["Brussels", "Belgium", "Europe/Brussels", 50.85, 4.35],
-      ["Antwerp", "Belgium", "Europe/Brussels", 51.22, 4.40],
-      ["Belize City", "Belize", "America/Belize", 17.50, -88.20],
-      ["Belmopan", "Belize", "America/Belize", 17.25, -88.77],
-      ["Cotonou", "Benin", "Africa/Porto-Novo", 6.37, 2.39],
-      ["Porto-Novo", "Benin", "Africa/Porto-Novo", 6.50, 2.63],
-      ["Thimphu", "Bhutan", "Asia/Thimphu", 27.47, 89.64],
-      ["Paro", "Bhutan", "Asia/Thimphu", 27.43, 89.41],
-      ["La Paz", "Bolivia", "America/La_Paz", -16.50, -68.15],
-      ["Santa Cruz", "Bolivia", "America/La_Paz", -17.78, -63.18],
-      ["Sarajevo", "Bosnia & Herzegovina", "Europe/Sarajevo", 43.86, 18.41],
-      ["Banja Luka", "Bosnia & Herzegovina", "Europe/Sarajevo", 44.77, 17.19],
-      ["Gaborone", "Botswana", "Africa/Gaborone", -24.63, 25.92],
-      ["Francistown", "Botswana", "Africa/Gaborone", -21.17, 27.51],
-      ["São Paulo", "Brazil", "America/Sao_Paulo", -23.55, -46.63],
-      ["Rio de Janeiro", "Brazil", "America/Sao_Paulo", -22.91, -43.17],
-      ["Manaus", "Brazil", "America/Manaus", -3.12, -60.02],
-      ["Bandar Seri Begawan", "Brunei", "Asia/Brunei", 4.90, 114.94],
-      ["Sofia", "Bulgaria", "Europe/Sofia", 42.70, 23.32],
-      ["Varna", "Bulgaria", "Europe/Sofia", 43.21, 27.91],
-      ["Ouagadougou", "Burkina Faso", "Africa/Ouagadougou", 12.37, -1.52],
-      ["Bobo-Dioulasso", "Burkina Faso", "Africa/Ouagadougou", 11.18, -4.30],
-      ["Bujumbura", "Burundi", "Africa/Bujumbura", -3.38, 29.36],
-      ["Gitega", "Burundi", "Africa/Bujumbura", -3.43, 29.93],
-      ["Praia", "Cabo Verde", "Atlantic/Cape_Verde", 14.93, -23.51],
-      ["Mindelo", "Cabo Verde", "Atlantic/Cape_Verde", 16.89, -24.98],
-      ["Phnom Penh", "Cambodia", "Asia/Phnom_Penh", 11.56, 104.92],
-      ["Siem Reap", "Cambodia", "Asia/Phnom_Penh", 13.36, 103.86],
-      ["Douala", "Cameroon", "Africa/Douala", 4.05, 9.77],
-      ["Yaoundé", "Cameroon", "Africa/Douala", 3.85, 11.50],
-      ["Toronto", "Canada", "America/Toronto", 43.65, -79.38],
-      ["Vancouver", "Canada", "America/Vancouver", 49.28, -123.12],
-      ["Montréal", "Canada", "America/Toronto", 45.50, -73.57],
-      ["Calgary", "Canada", "America/Edmonton", 51.05, -114.07],
-      ["Bangui", "Central African Republic", "Africa/Bangui", 4.39, 18.56],
-      ["Bimbo", "Central African Republic", "Africa/Bangui", 4.26, 18.42],
-      ["N'Djamena", "Chad", "Africa/Ndjamena", 12.13, 15.05],
-      ["Moundou", "Chad", "Africa/Ndjamena", 8.57, 16.08],
-      ["Santiago", "Chile", "America/Santiago", -33.45, -70.67],
-      ["Valparaíso", "Chile", "America/Santiago", -33.05, -71.62],
-      ["Beijing", "China", "Asia/Shanghai", 39.90, 116.41],
-      ["Shanghai", "China", "Asia/Shanghai", 31.23, 121.47],
-      ["Hong Kong", "China", "Asia/Hong_Kong", 22.32, 114.17],
-      ["Bogotá", "Colombia", "America/Bogota", 4.71, -74.07],
-      ["Medellín", "Colombia", "America/Bogota", 6.24, -75.58],
-      ["Moroni", "Comoros", "Indian/Comoro", -11.70, 43.26],
-      ["Brazzaville", "Congo", "Africa/Brazzaville", -4.27, 15.24],
-      ["Pointe-Noire", "Congo", "Africa/Brazzaville", -4.78, 11.86],
-      ["San José", "Costa Rica", "America/Costa_Rica", 9.93, -84.09],
-      ["Limón", "Costa Rica", "America/Costa_Rica", 9.99, -83.03],
-      ["Zagreb", "Croatia", "Europe/Zagreb", 45.81, 15.98],
-      ["Split", "Croatia", "Europe/Zagreb", 43.51, 16.44],
-      ["Havana", "Cuba", "America/Havana", 23.11, -82.37],
-      ["Santiago de Cuba", "Cuba", "America/Havana", 20.02, -75.82],
-      ["Nicosia", "Cyprus", "Asia/Nicosia", 35.19, 33.38],
-      ["Limassol", "Cyprus", "Asia/Nicosia", 34.68, 33.04],
-      ["Prague", "Czechia", "Europe/Prague", 50.08, 14.44],
-      ["Brno", "Czechia", "Europe/Prague", 49.20, 16.61],
-      ["Kinshasa", "DR Congo", "Africa/Kinshasa", -4.44, 15.27],
-      ["Lubumbashi", "DR Congo", "Africa/Lubumbashi", -11.66, 27.48],
-      ["Copenhagen", "Denmark", "Europe/Copenhagen", 55.68, 12.57],
-      ["Aarhus", "Denmark", "Europe/Copenhagen", 56.16, 10.20],
-      ["Djibouti", "Djibouti", "Africa/Djibouti", 11.59, 43.15],
-      ["Roseau", "Dominica", "America/Dominica", 15.30, -61.39],
-      ["Santo Domingo", "Dominican Republic", "America/Santo_Domingo", 18.49, -69.93],
-      ["Santiago de los Caballeros", "Dominican Republic", "America/Santo_Domingo", 19.45, -70.70],
-      ["Quito", "Ecuador", "America/Guayaquil", -0.18, -78.47],
-      ["Guayaquil", "Ecuador", "America/Guayaquil", -2.17, -79.92],
-      ["Cairo", "Egypt", "Africa/Cairo", 30.04, 31.24],
-      ["Alexandria", "Egypt", "Africa/Cairo", 31.20, 29.92],
-      ["San Salvador", "El Salvador", "America/El_Salvador", 13.69, -89.22],
-      ["Santa Ana", "El Salvador", "America/El_Salvador", 13.99, -89.56],
-      ["Malabo", "Equatorial Guinea", "Africa/Malabo", 3.75, 8.78],
-      ["Bata", "Equatorial Guinea", "Africa/Malabo", 1.86, 9.77],
-      ["Asmara", "Eritrea", "Africa/Asmara", 15.32, 38.93],
-      ["Massawa", "Eritrea", "Africa/Asmara", 15.61, 39.45],
-      ["Tallinn", "Estonia", "Europe/Tallinn", 59.44, 24.75],
-      ["Tartu", "Estonia", "Europe/Tallinn", 58.38, 26.72],
-      ["Mbabane", "Eswatini", "Africa/Mbabane", -26.31, 31.14],
-      ["Manzini", "Eswatini", "Africa/Mbabane", -26.50, 31.37],
-      ["Addis Ababa", "Ethiopia", "Africa/Addis_Ababa", 9.03, 38.74],
-      ["Dire Dawa", "Ethiopia", "Africa/Addis_Ababa", 9.60, 41.85],
-      ["Suva", "Fiji", "Pacific/Fiji", -18.14, 178.44],
-      ["Nadi", "Fiji", "Pacific/Fiji", -17.78, 177.42],
-      ["Helsinki", "Finland", "Europe/Helsinki", 60.17, 24.94],
-      ["Tampere", "Finland", "Europe/Helsinki", 61.50, 23.79],
-      ["Paris", "France", "Europe/Paris", 48.85, 2.35],
-      ["Marseille", "France", "Europe/Paris", 43.30, 5.37],
-      ["Libreville", "Gabon", "Africa/Libreville", 0.42, 9.47],
-      ["Port-Gentil", "Gabon", "Africa/Libreville", -0.72, 8.78],
-      ["Banjul", "Gambia", "Africa/Banjul", 13.45, -16.58],
-      ["Serekunda", "Gambia", "Africa/Banjul", 13.44, -16.68],
-      ["Tbilisi", "Georgia", "Asia/Tbilisi", 41.72, 44.83],
-      ["Batumi", "Georgia", "Asia/Tbilisi", 41.62, 41.64],
-      ["Berlin", "Germany", "Europe/Berlin", 52.52, 13.41],
-      ["Munich", "Germany", "Europe/Berlin", 48.14, 11.58],
-      ["Accra", "Ghana", "Africa/Accra", 5.60, -0.19],
-      ["Kumasi", "Ghana", "Africa/Accra", 6.69, -1.62],
-      ["Athens", "Greece", "Europe/Athens", 37.98, 23.73],
-      ["Thessaloniki", "Greece", "Europe/Athens", 40.64, 22.94],
-      ["St. George's", "Grenada", "America/Grenada", 12.06, -61.75],
-      ["Guatemala City", "Guatemala", "America/Guatemala", 14.63, -90.51],
-      ["Quetzaltenango", "Guatemala", "America/Guatemala", 14.84, -91.52],
-      ["Conakry", "Guinea", "Africa/Conakry", 9.64, -13.58],
-      ["Nzérékoré", "Guinea", "Africa/Conakry", 7.75, -8.82],
-      ["Bissau", "Guinea-Bissau", "Africa/Bissau", 11.86, -15.60],
-      ["Georgetown", "Guyana", "America/Guyana", 6.80, -58.16],
-      ["Linden", "Guyana", "America/Guyana", 6.01, -58.31],
-      ["Port-au-Prince", "Haiti", "America/Port-au-Prince", 18.59, -72.31],
-      ["Cap-Haïtien", "Haiti", "America/Port-au-Prince", 19.76, -72.20],
-      ["Tegucigalpa", "Honduras", "America/Tegucigalpa", 14.07, -87.19],
-      ["San Pedro Sula", "Honduras", "America/Tegucigalpa", 15.50, -88.03],
-      ["Budapest", "Hungary", "Europe/Budapest", 47.50, 19.04],
-      ["Debrecen", "Hungary", "Europe/Budapest", 47.53, 21.63],
-      ["Reykjavik", "Iceland", "Atlantic/Reykjavik", 64.15, -21.94],
-      ["Akureyri", "Iceland", "Atlantic/Reykjavik", 65.68, -18.09],
-      ["New Delhi", "India", "Asia/Kolkata", 28.61, 77.21],
-      ["Mumbai", "India", "Asia/Kolkata", 19.08, 72.88],
-      ["Bengaluru", "India", "Asia/Kolkata", 12.97, 77.59],
-      ["Jakarta", "Indonesia", "Asia/Jakarta", -6.21, 106.85],
-      ["Denpasar (Bali)", "Indonesia", "Asia/Makassar", -8.65, 115.22],
-      ["Tehran", "Iran", "Asia/Tehran", 35.69, 51.39],
-      ["Mashhad", "Iran", "Asia/Tehran", 36.26, 59.62],
-      ["Baghdad", "Iraq", "Asia/Baghdad", 33.31, 44.37],
-      ["Erbil", "Iraq", "Asia/Baghdad", 36.19, 44.01],
-      ["Dublin", "Ireland", "Europe/Dublin", 53.35, -6.26],
-      ["Cork", "Ireland", "Europe/Dublin", 51.90, -8.48],
-      ["Tel Aviv", "Israel", "Asia/Jerusalem", 32.09, 34.78],
-      ["Jerusalem", "Israel", "Asia/Jerusalem", 31.77, 35.21],
-      ["Rome", "Italy", "Europe/Rome", 41.90, 12.50],
-      ["Milan", "Italy", "Europe/Rome", 45.46, 9.19],
-      ["Abidjan", "Ivory Coast", "Africa/Abidjan", 5.36, -4.01],
-      ["Yamoussoukro", "Ivory Coast", "Africa/Abidjan", 6.82, -5.28],
-      ["Kingston", "Jamaica", "America/Jamaica", 18.02, -76.81],
-      ["Montego Bay", "Jamaica", "America/Jamaica", 18.47, -77.92],
-      ["Tokyo", "Japan", "Asia/Tokyo", 35.68, 139.69],
-      ["Osaka", "Japan", "Asia/Tokyo", 34.69, 135.50],
-      ["Amman", "Jordan", "Asia/Amman", 31.95, 35.93],
-      ["Aqaba", "Jordan", "Asia/Amman", 29.53, 35.01],
-      ["Almaty", "Kazakhstan", "Asia/Almaty", 43.22, 76.85],
-      ["Astana", "Kazakhstan", "Asia/Almaty", 51.16, 71.47],
-      ["Nairobi", "Kenya", "Africa/Nairobi", -1.29, 36.82],
-      ["Mombasa", "Kenya", "Africa/Nairobi", -4.04, 39.67],
-      ["Tarawa", "Kiribati", "Pacific/Tarawa", 1.45, 173.00],
-      ["Pristina", "Kosovo", "Europe/Belgrade", 42.66, 21.17],
-      ["Kuwait City", "Kuwait", "Asia/Kuwait", 29.38, 47.98],
-      ["Al Jahra", "Kuwait", "Asia/Kuwait", 29.34, 47.66],
-      ["Bishkek", "Kyrgyzstan", "Asia/Bishkek", 42.87, 74.59],
-      ["Osh", "Kyrgyzstan", "Asia/Bishkek", 40.53, 72.80],
-      ["Vientiane", "Laos", "Asia/Vientiane", 17.97, 102.63],
-      ["Luang Prabang", "Laos", "Asia/Vientiane", 19.89, 102.13],
-      ["Riga", "Latvia", "Europe/Riga", 56.95, 24.11],
-      ["Daugavpils", "Latvia", "Europe/Riga", 55.87, 26.54],
-      ["Beirut", "Lebanon", "Asia/Beirut", 33.89, 35.50],
-      ["Tripoli (LB)", "Lebanon", "Asia/Beirut", 34.43, 35.85],
-      ["Maseru", "Lesotho", "Africa/Maseru", -29.32, 27.48],
-      ["Monrovia", "Liberia", "Africa/Monrovia", 6.30, -10.80],
-      ["Gbarnga", "Liberia", "Africa/Monrovia", 6.99, -9.47],
-      ["Tripoli", "Libya", "Africa/Tripoli", 32.89, 13.19],
-      ["Benghazi", "Libya", "Africa/Tripoli", 32.12, 20.09],
-      ["Vaduz", "Liechtenstein", "Europe/Vaduz", 47.14, 9.52],
-      ["Vilnius", "Lithuania", "Europe/Vilnius", 54.69, 25.28],
-      ["Kaunas", "Lithuania", "Europe/Vilnius", 54.90, 23.90],
-      ["Luxembourg", "Luxembourg", "Europe/Luxembourg", 49.61, 6.13],
-      ["Antananarivo", "Madagascar", "Indian/Antananarivo", -18.88, 47.51],
-      ["Toamasina", "Madagascar", "Indian/Antananarivo", -18.15, 49.40],
-      ["Lilongwe", "Malawi", "Africa/Blantyre", -13.96, 33.77],
-      ["Blantyre", "Malawi", "Africa/Blantyre", -15.79, 35.01],
-      ["Kuala Lumpur", "Malaysia", "Asia/Kuala_Lumpur", 3.14, 101.69],
-      ["Kota Kinabalu", "Malaysia", "Asia/Kuching", 5.98, 116.07],
-      ["Malé", "Maldives", "Indian/Maldives", 4.18, 73.51],
-      ["Bamako", "Mali", "Africa/Bamako", 12.64, -8.00],
-      ["Sikasso", "Mali", "Africa/Bamako", 11.32, -5.67],
-      ["Valletta", "Malta", "Europe/Malta", 35.90, 14.51],
-      ["Majuro", "Marshall Islands", "Pacific/Majuro", 7.12, 171.36],
-      ["Nouakchott", "Mauritania", "Africa/Nouakchott", 18.07, -15.96],
-      ["Nouadhibou", "Mauritania", "Africa/Nouakchott", 20.94, -17.03],
-      ["Port Louis", "Mauritius", "Indian/Mauritius", -20.16, 57.50],
-      ["Mexico City", "Mexico", "America/Mexico_City", 19.43, -99.13],
-      ["Cancún", "Mexico", "America/Cancun", 21.16, -86.85],
-      ["Guadalajara", "Mexico", "America/Mexico_City", 20.66, -103.35],
-      ["Palikir", "Micronesia", "Pacific/Pohnpei", 6.92, 158.16],
-      ["Chișinău", "Moldova", "Europe/Chisinau", 47.01, 28.86],
-      ["Bălți", "Moldova", "Europe/Chisinau", 47.76, 27.93],
-      ["Monaco", "Monaco", "Europe/Monaco", 43.74, 7.42],
-      ["Ulaanbaatar", "Mongolia", "Asia/Ulaanbaatar", 47.89, 106.91],
-      ["Erdenet", "Mongolia", "Asia/Ulaanbaatar", 49.03, 104.04],
-      ["Podgorica", "Montenegro", "Europe/Podgorica", 42.43, 19.26],
-      ["Bar", "Montenegro", "Europe/Podgorica", 42.10, 19.10],
-      ["Casablanca", "Morocco", "Africa/Casablanca", 33.57, -7.59],
-      ["Marrakech", "Morocco", "Africa/Casablanca", 31.63, -7.98],
-      ["Maputo", "Mozambique", "Africa/Maputo", -25.97, 32.57],
-      ["Beira", "Mozambique", "Africa/Maputo", -19.84, 34.84],
-      ["Yangon", "Myanmar", "Asia/Yangon", 16.84, 96.17],
-      ["Mandalay", "Myanmar", "Asia/Yangon", 21.96, 96.09],
-      ["Windhoek", "Namibia", "Africa/Windhoek", -22.56, 17.08],
-      ["Walvis Bay", "Namibia", "Africa/Windhoek", -22.96, 14.51],
-      ["Yaren", "Nauru", "Pacific/Nauru", -0.55, 166.92],
-      ["Kathmandu", "Nepal", "Asia/Kathmandu", 27.72, 85.32],
-      ["Pokhara", "Nepal", "Asia/Kathmandu", 28.21, 83.99],
-      ["Amsterdam", "Netherlands", "Europe/Amsterdam", 52.37, 4.90],
-      ["Rotterdam", "Netherlands", "Europe/Amsterdam", 51.92, 4.48],
-      ["Auckland", "New Zealand", "Pacific/Auckland", -36.85, 174.76],
-      ["Wellington", "New Zealand", "Pacific/Auckland", -41.29, 174.78],
-      ["Managua", "Nicaragua", "America/Managua", 12.11, -86.24],
-      ["León", "Nicaragua", "America/Managua", 12.44, -86.88],
-      ["Niamey", "Niger", "Africa/Niamey", 13.51, 2.13],
-      ["Zinder", "Niger", "Africa/Niamey", 13.81, 8.99],
-      ["Lagos", "Nigeria", "Africa/Lagos", 6.52, 3.38],
-      ["Abuja", "Nigeria", "Africa/Lagos", 9.08, 7.40],
-      ["Pyongyang", "North Korea", "Asia/Pyongyang", 39.04, 125.76],
-      ["Hamhung", "North Korea", "Asia/Pyongyang", 39.92, 127.54],
-      ["Skopje", "North Macedonia", "Europe/Skopje", 42.00, 21.43],
-      ["Bitola", "North Macedonia", "Europe/Skopje", 41.03, 21.33],
-      ["Oslo", "Norway", "Europe/Oslo", 59.91, 10.75],
-      ["Bergen", "Norway", "Europe/Oslo", 60.39, 5.32],
-      ["Muscat", "Oman", "Asia/Muscat", 23.59, 58.41],
-      ["Salalah", "Oman", "Asia/Muscat", 17.02, 54.09],
-      ["Karachi", "Pakistan", "Asia/Karachi", 24.86, 67.00],
-      ["Lahore", "Pakistan", "Asia/Karachi", 31.52, 74.36],
-      ["Ngerulmud", "Palau", "Pacific/Palau", 7.50, 134.62],
-      ["Ramallah", "Palestine", "Asia/Hebron", 31.90, 35.20],
-      ["Gaza", "Palestine", "Asia/Gaza", 31.50, 34.47],
-      ["Panama City", "Panama", "America/Panama", 8.98, -79.52],
-      ["Colón", "Panama", "America/Panama", 9.36, -79.90],
-      ["Port Moresby", "Papua New Guinea", "Pacific/Port_Moresby", -9.44, 147.18],
-      ["Lae", "Papua New Guinea", "Pacific/Port_Moresby", -6.72, 146.99],
-      ["Asunción", "Paraguay", "America/Asuncion", -25.26, -57.58],
-      ["Ciudad del Este", "Paraguay", "America/Asuncion", -25.51, -54.61],
-      ["Lima", "Peru", "America/Lima", -12.05, -77.04],
-      ["Cusco", "Peru", "America/Lima", -13.53, -71.97],
-      ["Manila", "Philippines", "Asia/Manila", 14.60, 120.98],
-      ["Cebu City", "Philippines", "Asia/Manila", 10.32, 123.89],
-      ["Warsaw", "Poland", "Europe/Warsaw", 52.23, 21.01],
-      ["Kraków", "Poland", "Europe/Warsaw", 50.06, 19.94],
-      ["Lisbon", "Portugal", "Europe/Lisbon", 38.72, -9.14],
-      ["Porto", "Portugal", "Europe/Lisbon", 41.16, -8.63],
-      ["Doha", "Qatar", "Asia/Qatar", 25.29, 51.53],
-      ["Al Wakrah", "Qatar", "Asia/Qatar", 25.17, 51.60],
-      ["Bucharest", "Romania", "Europe/Bucharest", 44.43, 26.10],
-      ["Cluj-Napoca", "Romania", "Europe/Bucharest", 46.77, 23.62],
-      ["Moscow", "Russia", "Europe/Moscow", 55.76, 37.62],
-      ["St. Petersburg", "Russia", "Europe/Moscow", 59.93, 30.36],
-      ["Novosibirsk", "Russia", "Asia/Novosibirsk", 55.01, 82.93],
-      ["Vladivostok", "Russia", "Asia/Vladivostok", 43.12, 131.89],
-      ["Kigali", "Rwanda", "Africa/Kigali", -1.94, 30.06],
-      ["Butare", "Rwanda", "Africa/Kigali", -2.60, 29.74],
-      ["Basseterre", "Saint Kitts & Nevis", "America/St_Kitts", 17.30, -62.72],
-      ["Castries", "Saint Lucia", "America/St_Lucia", 14.01, -60.99],
-      ["Kingstown", "Saint Vincent", "America/St_Vincent", 13.16, -61.22],
-      ["Apia", "Samoa", "Pacific/Apia", -13.83, -171.76],
-      ["San Marino", "San Marino", "Europe/San_Marino", 43.94, 12.46],
-      ["São Tomé", "São Tomé & Príncipe", "Africa/Sao_Tome", 0.34, 6.73],
-      ["Riyadh", "Saudi Arabia", "Asia/Riyadh", 24.71, 46.68],
-      ["Jeddah", "Saudi Arabia", "Asia/Riyadh", 21.49, 39.19],
-      ["Dakar", "Senegal", "Africa/Dakar", 14.72, -17.47],
-      ["Touba", "Senegal", "Africa/Dakar", 14.85, -15.88],
-      ["Belgrade", "Serbia", "Europe/Belgrade", 44.79, 20.45],
-      ["Novi Sad", "Serbia", "Europe/Belgrade", 45.26, 19.83],
-      ["Victoria", "Seychelles", "Indian/Mahe", -4.62, 55.45],
-      ["Freetown", "Sierra Leone", "Africa/Freetown", 8.48, -13.23],
-      ["Bo", "Sierra Leone", "Africa/Freetown", 7.96, -11.74],
-      ["Singapore", "Singapore", "Asia/Singapore", 1.35, 103.82],
-      ["Bratislava", "Slovakia", "Europe/Bratislava", 48.15, 17.11],
-      ["Košice", "Slovakia", "Europe/Bratislava", 48.72, 21.26],
-      ["Ljubljana", "Slovenia", "Europe/Ljubljana", 46.06, 14.51],
-      ["Maribor", "Slovenia", "Europe/Ljubljana", 46.55, 15.65],
-      ["Honiara", "Solomon Islands", "Pacific/Guadalcanal", -9.44, 159.97],
-      ["Mogadishu", "Somalia", "Africa/Mogadishu", 2.05, 45.32],
-      ["Hargeisa", "Somalia", "Africa/Mogadishu", 9.56, 44.06],
-      ["Johannesburg", "South Africa", "Africa/Johannesburg", -26.20, 28.05],
-      ["Cape Town", "South Africa", "Africa/Johannesburg", -33.92, 18.42],
-      ["Seoul", "South Korea", "Asia/Seoul", 37.57, 126.98],
-      ["Busan", "South Korea", "Asia/Seoul", 35.18, 129.08],
-      ["Juba", "South Sudan", "Africa/Juba", 4.85, 31.58],
-      ["Malakal", "South Sudan", "Africa/Juba", 9.53, 31.66],
-      ["Madrid", "Spain", "Europe/Madrid", 40.42, -3.70],
-      ["Barcelona", "Spain", "Europe/Madrid", 41.39, 2.17],
-      ["Colombo", "Sri Lanka", "Asia/Colombo", 6.93, 79.86],
-      ["Kandy", "Sri Lanka", "Asia/Colombo", 7.29, 80.63],
-      ["Khartoum", "Sudan", "Africa/Khartoum", 15.50, 32.56],
-      ["Port Sudan", "Sudan", "Africa/Khartoum", 19.62, 37.22],
-      ["Paramaribo", "Suriname", "America/Paramaribo", 5.85, -55.20],
-      ["Stockholm", "Sweden", "Europe/Stockholm", 59.33, 18.07],
-      ["Gothenburg", "Sweden", "Europe/Stockholm", 57.71, 11.97],
-      ["Zurich", "Switzerland", "Europe/Zurich", 47.38, 8.54],
-      ["Geneva", "Switzerland", "Europe/Zurich", 46.20, 6.14],
-      ["Damascus", "Syria", "Asia/Damascus", 33.51, 36.28],
-      ["Aleppo", "Syria", "Asia/Damascus", 36.20, 37.13],
-      ["Taipei", "Taiwan", "Asia/Taipei", 25.03, 121.57],
-      ["Kaohsiung", "Taiwan", "Asia/Taipei", 22.63, 120.30],
-      ["Dushanbe", "Tajikistan", "Asia/Dushanbe", 38.56, 68.79],
-      ["Khujand", "Tajikistan", "Asia/Dushanbe", 40.28, 69.62],
-      ["Dar es Salaam", "Tanzania", "Africa/Dar_es_Salaam", -6.79, 39.21],
-      ["Dodoma", "Tanzania", "Africa/Dar_es_Salaam", -6.16, 35.75],
-      ["Bangkok", "Thailand", "Asia/Bangkok", 13.76, 100.50],
-      ["Chiang Mai", "Thailand", "Asia/Bangkok", 18.79, 98.99],
-      ["Dili", "Timor-Leste", "Asia/Dili", -8.56, 125.56],
-      ["Lomé", "Togo", "Africa/Lome", 6.13, 1.22],
-      ["Nukuʻalofa", "Tonga", "Pacific/Tongatapu", -21.14, -175.20],
-      ["Port of Spain", "Trinidad & Tobago", "America/Port_of_Spain", 10.66, -61.51],
-      ["San Fernando", "Trinidad & Tobago", "America/Port_of_Spain", 10.28, -61.46],
-      ["Tunis", "Tunisia", "Africa/Tunis", 36.81, 10.18],
-      ["Sfax", "Tunisia", "Africa/Tunis", 34.74, 10.76],
-      ["Istanbul", "Turkey", "Europe/Istanbul", 41.01, 28.98],
-      ["Ankara", "Turkey", "Europe/Istanbul", 39.93, 32.86],
-      ["Ashgabat", "Turkmenistan", "Asia/Ashgabat", 37.96, 58.33],
-      ["Türkmenabat", "Turkmenistan", "Asia/Ashgabat", 39.07, 63.58],
-      ["Funafuti", "Tuvalu", "Pacific/Funafuti", -8.52, 179.20],
-      ["Kampala", "Uganda", "Africa/Kampala", 0.35, 32.58],
-      ["Entebbe", "Uganda", "Africa/Kampala", 0.05, 32.46],
-      ["Kyiv", "Ukraine", "Europe/Kyiv", 50.45, 30.52],
-      ["Lviv", "Ukraine", "Europe/Kyiv", 49.84, 24.03],
-      ["Abu Dhabi", "UAE", "Asia/Dubai", 24.45, 54.37],
-      ["Dubai", "UAE", "Asia/Dubai", 25.20, 55.27],
-      ["London", "United Kingdom", "Europe/London", 51.51, -0.13],
-      ["Edinburgh", "United Kingdom", "Europe/London", 55.95, -3.19],
-      ["Montevideo", "Uruguay", "America/Montevideo", -34.90, -56.16],
-      ["Punta del Este", "Uruguay", "America/Montevideo", -34.96, -54.95],
-      ["Tashkent", "Uzbekistan", "Asia/Tashkent", 41.30, 69.24],
-      ["Samarkand", "Uzbekistan", "Asia/Samarkand", 39.65, 66.96],
-      ["Port Vila", "Vanuatu", "Pacific/Efate", -17.73, 168.32],
-      ["Vatican City", "Vatican City", "Europe/Vatican", 41.90, 12.45],
-      ["Caracas", "Venezuela", "America/Caracas", 10.48, -66.90],
-      ["Maracaibo", "Venezuela", "America/Caracas", 10.65, -71.61],
-      ["Ho Chi Minh City", "Vietnam", "Asia/Ho_Chi_Minh", 10.82, 106.63],
-      ["Hanoi", "Vietnam", "Asia/Bangkok", 21.03, 105.85],
-      ["Sana'a", "Yemen", "Asia/Aden", 15.37, 44.19],
-      ["Aden", "Yemen", "Asia/Aden", 12.79, 45.02],
-      ["Lusaka", "Zambia", "Africa/Lusaka", -15.39, 28.32],
-      ["Ndola", "Zambia", "Africa/Lusaka", -12.97, 28.64],
-      ["Harare", "Zimbabwe", "Africa/Harare", -17.83, 31.05],
-      ["Bulawayo", "Zimbabwe", "Africa/Harare", -20.13, 28.63]
+    // [city, countryOrTerritory, ianaTimezone, lat, lon, population]
+    const RAW_ENTRIES = [
+      // Major Global Cities & Countries (2+ per country)
+      ["Tokyo", "Japan", "Asia/Tokyo", 35.6762, 139.6503, 37400000],
+      ["Osaka", "Japan", "Asia/Tokyo", 34.6937, 135.5023, 19000000],
+      ["Delhi", "India", "Asia/Kolkata", 28.6139, 77.2090, 32900000],
+      ["Mumbai", "India", "Asia/Kolkata", 19.0760, 72.8777, 21300000],
+      ["Bengaluru", "India", "Asia/Kolkata", 12.9716, 77.5946, 13600000],
+      ["Shanghai", "China", "Asia/Shanghai", 31.2304, 121.4737, 29200000],
+      ["Beijing", "China", "Asia/Shanghai", 39.9042, 116.4074, 21800000],
+      ["Dhaka", "Bangladesh", "Asia/Dhaka", 23.8103, 90.4125, 23200000],
+      ["Chittagong", "Bangladesh", "Asia/Dhaka", 22.3569, 91.7832, 5300000],
+      ["São Paulo", "Brazil", "America/Sao_Paulo", -23.5505, -46.6333, 22600000],
+      ["Rio de Janeiro", "Brazil", "America/Sao_Paulo", -22.9068, -43.1729, 13700000],
+      ["Manaus", "Brazil", "America/Manaus", -3.1190, -60.0217, 2300000],
+      ["Cairo", "Egypt", "Africa/Cairo", 30.0444, 31.2357, 22100000],
+      ["Alexandria", "Egypt", "Africa/Cairo", 31.2001, 29.9187, 5500000],
+      ["Mexico City", "Mexico", "America/Mexico_City", 19.4326, -99.1332, 22100000],
+      ["Guadalajara", "Mexico", "America/Mexico_City", 20.6597, -103.3496, 5300000],
+      ["Cancún", "Mexico", "America/Cancun", 21.1619, -86.8515, 950000],
+      ["New York", "United States", "America/New_York", 40.7128, -74.0060, 19000000],
+      ["Los Angeles", "United States", "America/Los_Angeles", 34.0522, -118.2437, 12000000],
+      ["Chicago", "United States", "America/Chicago", 41.8781, -87.6298, 8900000],
+      ["Miami", "United States", "America/New_York", 25.7617, -80.1918, 6200000],
+      ["Denver", "United States", "America/Denver", 39.7392, -104.9903, 3000000],
+      ["Charlotte, NC", "United States", "America/New_York", 35.2271, -80.8431, 2750000],
+      ["Seattle", "United States", "America/Los_Angeles", 47.6062, -122.3321, 4100000],
+      ["Honolulu", "United States", "Pacific/Honolulu", 21.3069, -157.8583, 1000000],
+      ["Anchorage", "United States", "America/Anchorage", 61.2181, -149.9003, 290000],
+      ["Karachi", "Pakistan", "Asia/Karachi", 24.8607, 67.0011, 17200000],
+      ["Lahore", "Pakistan", "Asia/Karachi", 31.5204, 74.3587, 13900000],
+      ["Istanbul", "Turkey", "Europe/Istanbul", 41.0082, 28.9784, 15800000],
+      ["Ankara", "Turkey", "Europe/Istanbul", 39.9334, 32.8597, 5800000],
+      ["Buenos Aires", "Argentina", "America/Argentina/Buenos_Aires", -34.6037, -58.3816, 15500000],
+      ["Córdoba", "Argentina", "America/Argentina/Cordoba", -31.4201, -64.1888, 1600000],
+      ["Lagos", "Nigeria", "Africa/Lagos", 6.5244, 3.3792, 15900000],
+      ["Abuja", "Nigeria", "Africa/Lagos", 9.0765, 7.3986, 3800000],
+      ["Manila", "Philippines", "Asia/Manila", 14.5995, 120.9842, 14600000],
+      ["Cebu City", "Philippines", "Asia/Manila", 10.3157, 123.8854, 3200000],
+      ["Moscow", "Russia", "Europe/Moscow", 55.7558, 37.6173, 13100000],
+      ["St. Petersburg", "Russia", "Europe/Moscow", 59.9311, 30.3609, 5600000],
+      ["Novosibirsk", "Russia", "Asia/Novosibirsk", 55.0084, 82.9357, 1630000],
+      ["Vladivostok", "Russia", "Asia/Vladivostok", 43.1332, 131.9113, 600000],
+      ["Kinshasa", "DR Congo", "Africa/Kinshasa", -4.4419, 15.2663, 16300000],
+      ["Lubumbashi", "DR Congo", "Africa/Lubumbashi", -11.6647, 27.4794, 2700000],
+      ["Lima", "Peru", "America/Lima", -12.0464, -77.0428, 11200000],
+      ["Cusco", "Peru", "America/Lima", -13.5319, -71.9675, 500000],
+      ["Bangkok", "Thailand", "Asia/Bangkok", 13.7563, 100.5018, 11000000],
+      ["Chiang Mai", "Thailand", "Asia/Bangkok", 18.7883, 98.9853, 1200000],
+      ["Bogotá", "Colombia", "America/Bogota", 4.7110, -74.0721, 11500000],
+      ["Medellín", "Colombia", "America/Bogota", 6.2442, -75.5812, 4000000],
+      ["Paris", "France", "Europe/Paris", 48.8566, 2.3522, 11200000],
+      ["Marseille", "France", "Europe/Paris", 43.2965, 5.3698, 1750000],
+      ["Jakarta", "Indonesia", "Asia/Jakarta", -6.2088, 106.8456, 10700000],
+      ["Denpasar (Bali)", "Indonesia", "Asia/Makassar", -8.6705, 115.2126, 2400000],
+      ["London", "United Kingdom", "Europe/London", 51.5072, -0.1276, 9600000],
+      ["Edinburgh", "United Kingdom", "Europe/London", 55.9533, -3.1883, 550000],
+      ["Seoul", "South Korea", "Asia/Seoul", 37.5665, 126.9780, 9900000],
+      ["Busan", "South Korea", "Asia/Seoul", 35.1796, 129.0756, 3400000],
+      ["Tehran", "Iran", "Asia/Tehran", 35.6892, 51.3890, 9400000],
+      ["Mashhad", "Iran", "Asia/Tehran", 36.2605, 59.6168, 3400000],
+      ["Ho Chi Minh City", "Vietnam", "Asia/Ho_Chi_Minh", 10.8231, 106.6297, 9300000],
+      ["Hanoi", "Vietnam", "Asia/Bangkok", 21.0285, 105.8542, 8500000],
+      ["Riyadh", "Saudi Arabia", "Asia/Riyadh", 24.7136, 46.6753, 7700000],
+      ["Jeddah", "Saudi Arabia", "Asia/Riyadh", 21.4858, 39.1925, 4800000],
+      ["Hong Kong", "China / SAR", "Asia/Hong_Kong", 22.3193, 114.1694, 7500000],
+      ["Toronto", "Canada", "America/Toronto", 43.6532, -79.3832, 6400000],
+      ["Vancouver", "Canada", "America/Vancouver", 49.2827, -123.1207, 2700000],
+      ["Montréal", "Canada", "America/Toronto", 45.5017, -73.5673, 4300000],
+      ["Madrid", "Spain", "Europe/Madrid", 40.4168, -3.7038, 6700000],
+      ["Barcelona", "Spain", "Europe/Madrid", 41.3874, 2.1686, 5600000],
+      ["Santiago", "Chile", "America/Santiago", -33.4489, -70.6693, 6900000],
+      ["Valparaíso", "Chile", "America/Santiago", -33.0472, -71.6127, 950000],
+      ["Singapore", "Singapore", "Asia/Singapore", 1.3521, 103.8198, 6000000],
+      ["Johannesburg", "South Africa", "Africa/Johannesburg", -26.2041, 28.0473, 6100000],
+      ["Cape Town", "South Africa", "Africa/Johannesburg", -33.9249, 18.4241, 4900000],
+      ["Baghdad", "Iraq", "Asia/Baghdad", 33.3152, 44.3661, 7800000],
+      ["Erbil", "Iraq", "Asia/Baghdad", 36.1911, 44.0092, 1600000],
+      ["Sydney", "Australia", "Australia/Sydney", -33.8688, 151.2093, 5400000],
+      ["Melbourne", "Australia", "Australia/Melbourne", -37.8136, 144.9631, 5200000],
+      ["Perth", "Australia", "Australia/Perth", -31.9505, 115.8605, 2200000],
+      ["Nairobi", "Kenya", "Africa/Nairobi", -1.2921, 36.8219, 5300000],
+      ["Mombasa", "Kenya", "Africa/Nairobi", -4.0435, 39.6682, 1400000],
+      ["Rome", "Italy", "Europe/Rome", 41.9028, 12.4964, 4300000],
+      ["Milan", "Italy", "Europe/Rome", 45.4642, 9.1900, 3150000],
+      ["Berlin", "Germany", "Europe/Berlin", 52.5200, 13.4050, 3750000],
+      ["Munich", "Germany", "Europe/Berlin", 48.1351, 11.5820, 1550000],
+      ["Casablanca", "Morocco", "Africa/Casablanca", 33.5731, -7.5898, 3900000],
+      ["Marrakech", "Morocco", "Africa/Casablanca", 31.6295, -7.9811, 1400000],
+      ["Kabul", "Afghanistan", "Asia/Kabul", 34.5553, 69.2075, 4800000],
+      ["Herat", "Afghanistan", "Asia/Kabul", 34.3482, 62.1997, 600000],
+      ["Algiers", "Algeria", "Africa/Algiers", 36.7538, 3.0588, 2900000],
+      ["Oran", "Algeria", "Africa/Algiers", 35.6971, -0.6308, 1500000],
+      ["Taipei", "Taiwan", "Asia/Taipei", 25.0330, 121.5654, 2600000],
+      ["Kaohsiung", "Taiwan", "Asia/Taipei", 22.6273, 120.3014, 1500000],
+      ["Abu Dhabi", "UAE", "Asia/Dubai", 24.4539, 54.3773, 1600000],
+      ["Dubai", "UAE", "Asia/Dubai", 25.2048, 55.2708, 3650000],
+      ["Athens", "Greece", "Europe/Athens", 37.9838, 23.7275, 3150000],
+      ["Thessaloniki", "Greece", "Europe/Athens", 40.6401, 22.9444, 1050000],
+      ["Lisbon", "Portugal", "Europe/Lisbon", 38.7223, -9.1393, 2950000],
+      ["Porto", "Portugal", "Europe/Lisbon", 41.1579, -8.6291, 1350000],
+      ["Warsaw", "Poland", "Europe/Warsaw", 52.2297, 21.0122, 1860000],
+      ["Kraków", "Poland", "Europe/Warsaw", 50.0647, 19.9450, 800000],
+      ["Stockholm", "Sweden", "Europe/Stockholm", 59.3293, 18.0686, 1650000],
+      ["Gothenburg", "Sweden", "Europe/Stockholm", 57.7089, 11.9746, 620000],
+      ["Oslo", "Norway", "Europe/Oslo", 59.9139, 10.7522, 1080000],
+      ["Bergen", "Norway", "Europe/Oslo", 60.3913, 5.3221, 290000],
+      ["Helsinki", "Finland", "Europe/Helsinki", 60.1699, 24.9384, 1340000],
+      ["Tampere", "Finland", "Europe/Helsinki", 61.4978, 23.7610, 250000],
+      ["Copenhagen", "Denmark", "Europe/Copenhagen", 55.6761, 12.5683, 1380000],
+      ["Aarhus", "Denmark", "Europe/Copenhagen", 56.1629, 10.2039, 290000],
+      ["Dublin", "Ireland", "Europe/Dublin", 53.3498, -6.2603, 1450000],
+      ["Cork", "Ireland", "Europe/Dublin", 51.8985, -8.4756, 220000],
+      ["Auckland", "New Zealand", "Pacific/Auckland", -36.8509, 174.7645, 1680000],
+      ["Wellington", "New Zealand", "Pacific/Auckland", -41.2865, 174.7762, 420000],
+      ["Reykjavik", "Iceland", "Atlantic/Reykjavik", 64.1466, -21.9426, 140000],
+      ["Akureyri", "Iceland", "Atlantic/Reykjavik", 65.6835, -18.0878, 20000],
+
+      // Territories & Special Jurisdictions
+      ["San Juan", "Puerto Rico (US)", "America/Puerto_Rico", 18.4655, -66.1057, 2400000],
+      ["Papeete", "French Polynesia (FR)", "Pacific/Tahiti", -17.5516, -149.5585, 136000],
+      ["Hagåtña", "Guam (US)", "Pacific/Guam", 13.4443, 144.7937, 170000],
+      ["Pago Pago", "American Samoa (US)", "Pacific/Pago_Pago", -14.2756, -170.7020, 46000],
+      ["Nouméa", "New Caledonia (FR)", "Pacific/Noumea", -22.2758, 166.4580, 180000],
+      ["Saint-Denis", "Réunion (FR)", "Indian/Reunion", -20.8823, 55.4504, 155000],
+      ["Willemstad", "Curaçao (NL)", "America/Curacao", 12.1696, -68.9900, 150000],
+      ["Oranjestad", "Aruba (NL)", "America/Aruba", 12.5211, -70.0365, 107000],
+      ["Nuuk", "Greenland (DK)", "America/Nuuk", 64.1814, -51.6941, 19600],
+      ["Ilulissat", "Greenland (DK)", "America/Nuuk", 69.2198, -51.0986, 4800],
+      ["Thule / Pituffik", "Greenland (DK)", "America/Thule", 76.5312, -68.7032, 150],
+      ["Danmarkshavn", "Greenland (DK)", "America/Danmarkshavn", 76.7681, -18.6656, 8],
+      ["Longyearbyen", "Svalbard (NO)", "Arctic/Longyearbyen", 78.2232, 15.6267, 2500],
+      ["Stanley", "Falkland Islands (UK)", "Atlantic/Stanley", -51.6977, -57.8517, 2500],
+      ["Adamstown", "Pitcairn Islands (UK)", "Pacific/Pitcairn", -25.0667, -130.1000, 47],
+
+      // High-Arctic Canadian Settlements & Antarctic Research Stations
+      ["Iqaluit", "Canada (Nunavut)", "America/Iqaluit", 63.7467, -68.5170, 7500],
+      ["Rankin Inlet", "Canada (Nunavut)", "America/Rankin_Inlet", 62.8085, -92.0853, 2900],
+      ["Inuvik", "Canada (NWT)", "America/Inuvik", 68.3607, -133.7230, 3100],
+      ["Resolute", "Canada (Nunavut)", "America/Resolute", 74.6973, -94.8297, 180],
+      ["Alert", "Canada (Nunavut)", "America/Resolute", 82.5018, -62.3481, 6],
+      ["McMurdo Station", "Antarctica", "Antarctica/McMurdo", -77.8419, 166.6863, 1000],
+      ["Rothera Station", "Antarctica", "Antarctica/Rothera", -67.5686, -68.1258, 120],
+      ["Troll Station", "Antarctica", "Antarctica/Troll", -72.0114, 2.5350, 40]
     ];
 
-    const CITIES = CITY_ROWS.map((r, i) => ({
-      id: `c_${i}_${r[0].toLowerCase().replace(/[^a-z0-9]/g, "")}`,
-      name: r[0],
-      country: r[1],
-      tz: r[2],
-      lat: r[3],
-      lon: r[4]
-    }));
+    // Sort strictly by population (descending)
+    const CITIES = RAW_ENTRIES
+      .sort((a, b) => b[5] - a[5])
+      .map((r, i) => ({
+        id: `c_${i}_${r[0].toLowerCase().replace(/[^a-z0-9]/g, "")}`,
+        name: r[0],
+        place: r[1],
+        tz: r[2],
+        lat: r[3],
+        lon: r[4],
+        pop: r[5]
+      }));
+
+    function formatPop(n) {
+      if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
+      if (n >= 1000) return `${Math.round(n / 1000)}K`;
+      return String(n);
+    }
 
     function findCityIdByName(name) {
       const hit = CITIES.find(c => c.name === name);
       return hit ? hit.id : CITIES[0].id;
     }
 
-    let selectedIds = JSON.parse(localStorage.getItem("wc_global_ids_v2")) || [
+    let selectedIds = JSON.parse(localStorage.getItem("wc_global_ids_v3")) || [
       findCityIdByName("Charlotte, NC"),
       findCityIdByName("New York"),
       findCityIdByName("Paris"),
@@ -840,77 +633,100 @@
       drawMapAndPins();
     }
 
-    // Detailed Continent, Peninsula & Island Polygons ([lon, lat])
+    // Detailed Continents, Peninsulas, European/Mediterranean/Caribbean/Pacific Islands & Antarctica
     const LAND_POLYGONS = [
       // North America, Alaska, Gulf, Florida & Central America
       [[-168,66],[-165,63],[-161,59],[-154,58],[-147,60],[-140,60],[-134,56],[-128,51],[-124,48],[-124,42],[-122,38],[-117,33],[-114,31],[-110,24],[-106,23],[-102,19],[-96,19],[-93,16],[-88,16],[-84,11],[-83,9],[-79,8],[-81,13],[-85,15],[-88,21],[-90,21],[-92,19],[-97,26],[-94,29],[-89,30],[-84,30],[-82,25],[-80,26],[-81,31],[-76,35],[-74,40],[-70,42],[-67,45],[-64,45],[-60,46],[-64,50],[-56,52],[-55,55],[-62,59],[-75,62],[-79,55],[-88,56],[-94,61],[-85,68],[-96,71],[-115,69],[-135,69],[-156,71],[-164,68],[-168,66]],
+      // Canadian High Arctic Islands (Baffin, Victoria, Ellesmere)
+      [[-85,73],[-62,71],[-65,63],[-78,64],[-85,73]],
+      [[-118,72],[-100,72],[-104,69],[-115,69],[-118,72]],
+      [[-92,83],[-62,82],[-74,76],[-88,76],[-92,83]],
       // Baja California
       [[-115,32],[-114,28],[-110,23],[-112,24],[-115,32]],
       // Greenland
-      [[-52,60],[-43,60],[-34,68],[-20,73],[-22,76],[-58,76],[-68,75],[-56,68],[-52,60]],
-      // Cuba, Jamaica, Hispaniola & Puerto Rico
+      [[-52,60],[-43,60],[-34,68],[-20,73],[-22,78],[-48,82],[-65,78],[-68,75],[-56,68],[-52,60]],
+      // Cuba, Jamaica, Hispaniola, Puerto Rico & Lesser Antilles
       [[-85,22],[-79,23],[-74,20],[-78,21],[-85,22]],
-      [[-78,18],[-76,18],[-77,18.5],[-78,18]],
-      [[-74,19],[-69,18],[-70,20],[-74,19]],
-      [[-67,18],[-65.5,18],[-66,18.5],[-67,18]],
-      // South America
+      [[-78.4,17.8],[-76.2,17.8],[-76.8,18.5],[-78.4,18.2],[-78.4,17.8]],
+      [[-74.4,18.2],[-68.4,18.2],[-69.0,19.9],[-73.5,19.9],[-74.4,18.2]],
+      [[-67.3,17.9],[-65.6,18.0],[-65.8,18.5],[-67.2,18.5],[-67.3,17.9]],
+      [[-62,17],[-61,14],[-61.5,12],[-62.2,15],[-62,17]],
+      // South America & Falklands
       [[-78,9],[-75,11],[-71,12],[-62,10],[-59,7],[-51,3],[-48,-1],[-44,-3],[-35,-6],[-38,-14],[-41,-22],[-48,-28],[-53,-33],[-58,-38],[-63,-41],[-66,-48],[-68,-55],[-73,-53],[-75,-46],[-72,-37],[-71,-29],[-70,-18],[-77,-12],[-81,-5],[-79,2],[-78,9]],
-      // UK & Ireland
-      [[-6,50],[1,51],[1.7,52.8],[-1,55],[-3,58.5],[-6,58],[-5,54],[-6,50]],
-      [[-10.4,52],[-6,52],[-6,55.2],[-10,54.5],[-10.4,52]],
-      // Iceland
-      [[-24,64],[-14,64],[-14,66],[-24,66],[-24,64]],
-      // Continental Europe, Iberia, Italy, Balkans & Scandinavia
-      [[-9.5,37],[-9,43],[-4,43.5],[-4,48],[2,51],[5,53.5],[8.5,54.5],[9,57],[11,54],[14,54],[19,54.5],[24,59.5],[28,60.5],[22,64],[25,66],[18,69.5],[11,64],[5,61],[8,58],[11,59],[13,56],[17,59],[20,63],[28,71],[42,67],[55,68],[60,55],[52,46],[40,45],[36,45],[33,45],[29,41],[26,40],[23,37],[20,40],[18,40.5],[15,43],[13,45.5],[16,41],[18,40],[15.5,38],[12.5,42],[9,44],[5,43.2],[3,42.3],[0,39.5],[-5.5,36],[-9.5,37]],
+      [[-61,-51.5],[-58,-51.5],[-58.5,-52.3],[-61,-52],[-61,-51.5]],
+      // Great Britain & Ireland
+      [[-5.8,50.0],[1.7,51.2],[1.8,52.9],[-1.2,55.0],[-3.2,58.6],[-5.8,57.8],[-5.0,54.5],[-5.8,50.0]],
+      [[-10.5,51.6],[-5.5,52.0],[-5.8,55.2],[-10.0,54.4],[-10.5,51.6]],
+      // Iceland & Svalbard
+      [[-24.5,64.0],[-13.5,64.2],[-14.0,66.5],[-23.5,66.2],[-24.5,64.0]],
+      [[10,77],[25,77],[22,80.5],[12,80],[10,77]],
+      // Detailed Europe: Iberia, France/Brittany, Jutland, Scandinavia, Baltic, Italy, Greece & Balkans
+      [[-9.5,37.0],[-9.2,41.8],[-8.8,43.7],[-2.0,43.5],[-4.8,47.8],[-4.8,48.6],[1.6,50.9],[4.2,51.4],[5.2,53.5],[8.3,54.5],[8.2,57.1],[10.6,57.7],[10.2,54.4],[12.5,54.4],[14.2,53.9],[19.2,54.5],[21.0,55.7],[24.4,59.5],[28.2,60.5],[21.5,63.5],[25.5,65.8],[18.0,69.5],[11.0,64.0],[5.0,61.0],[8.0,58.0],[11.2,59.0],[12.8,55.5],[17.0,58.5],[20.5,63.5],[28.5,71.0],[42.0,67.5],[55.0,68.0],[60.0,55.0],[52.0,46.0],[40.0,45.0],[36.5,45.2],[33.3,44.6],[29.0,41.0],[26.0,40.0],[23.8,38.0],[22.5,36.4],[21.2,37.5],[19.8,40.2],[16.0,43.2],[13.5,45.6],[16.5,41.2],[18.4,40.0],[15.6,37.9],[12.6,41.8],[9.2,44.2],[5.4,43.2],[3.1,42.3],[0.2,39.5],[-5.5,36.0],[-9.5,37.0]],
+      // Major European & Mediterranean Islands: Sicily, Sardinia, Corsica, Crete, Cyprus, Balearics, Gotland
+      [[12.4,37.5],[15.6,37.5],[15.2,38.2],[12.6,38.1],[12.4,37.5]],
+      [[8.1,39.0],[9.8,39.2],[9.7,41.2],[8.2,41.0],[8.1,39.0]],
+      [[8.6,41.4],[9.5,41.5],[9.4,43.0],[8.6,42.8],[8.6,41.4]],
+      [[23.5,35.0],[26.3,35.0],[26.1,35.6],[23.6,35.5],[23.5,35.0]],
+      [[32.3,34.6],[34.6,34.6],[34.4,35.6],[32.4,35.5],[32.3,34.6]],
+      [[1.2,38.7],[4.3,39.5],[4.1,40.0],[1.4,39.1],[1.2,38.7]],
+      [[18.1,56.9],[19.2,57.0],[19.0,57.9],[18.2,57.8],[18.1,56.9]],
       // Africa & Horn of Africa
-      [[-17,15],[-13,21],[-11,28],[-6,36],[3,37],[10,37],[11,33],[15,32],[20,33],[25,31],[32,31],[35,28],[41,15],[43,12],[51,12],[49,5],[41,-2],[40,-10],[35,-18],[35,-24],[31,-30],[26,-34],[18,-34],[16,-28],[14,-22],[12,-15],[12,-6],[9,0],[9,4],[3,6],[-4,5],[-8,4],[-13,9],[-17,15]],
-      // Madagascar
-      [[44,-25],[47,-25],[50,-15],[49,-12],[46,-16],[44,-21],[44,-25]],
-      // Asia, Arabia, India & Indochina
-      [[27,41],[36,42],[41,42],[49,40],[53,37],[51,46],[60,55],[60,68],[75,72],[105,76],[135,71],[165,68],[178,66],[162,56],[156,51],[160,59],[142,59],[138,54],[140,45],[131,42],[129,35],[126,37],[124,40],[118,39],[122,37],[120,35],[122,31],[119,25],[114,22],[109,21],[109,13],[105,9],[101,13],[100,7],[103.5,1.3],[101,3],[98,8],[97,16],[92,22],[88,22],[85,19],[80,13],[77,8],[73,15],[72,21],[68,24],[62,25],[56,27],[50,30],[48,29],[55,24],[59,22],[54,17],[45,13],[43,13],[39,21],[35,28],[35,33],[36,37],[30,36],[27,38],[27,41]],
+      [[-17.2,14.7],[-13.0,21.0],[-11.0,28.0],[-6.0,35.9],[3.0,36.8],[10.0,37.2],[11.2,33.2],[15.0,32.5],[20.0,32.9],[25.0,31.5],[32.3,31.2],[35.0,28.0],[41.0,15.5],[43.3,11.6],[51.3,11.8],[49.0,5.0],[41.0,-2.0],[40.2,-10.5],[35.0,-18.0],[35.4,-24.0],[31.0,-30.0],[26.0,-34.0],[18.3,-34.4],[16.2,-28.0],[14.2,-22.0],[12.0,-15.0],[12.2,-6.0],[9.2,0.5],[9.5,4.0],[3.0,6.2],[-4.0,5.0],[-8.0,4.3],[-13.5,9.2],[-17.2,14.7]],
+      // Madagascar & Mascarene Islands
+      [[43.3,-25.2],[47.2,-25.0],[50.4,-15.2],[49.0,-12.0],[46.2,-15.8],[43.8,-21.0],[43.3,-25.2]],
+      [[55.3,-21.3],[57.8,-20.0],[57.5,-20.5],[55.6,-21.4],[55.3,-21.3]],
+      // Asia, Arabia, India, Indochina & Malay Peninsula
+      [[27.0,41.0],[36.0,42.0],[41.5,42.0],[49.0,40.0],[53.5,37.2],[51.0,46.0],[60.0,55.0],[60.0,68.0],[75.0,72.0],[105.0,76.5],[135.0,71.5],[165.0,68.0],[178.0,66.0],[162.0,56.0],[156.5,51.0],[160.5,59.0],[142.0,59.0],[138.0,54.0],[140.5,45.0],[131.0,42.0],[129.2,35.0],[126.2,37.5],[124.0,40.0],[118.0,39.0],[122.0,37.0],[120.0,35.0],[122.0,31.0],[119.0,25.0],[114.2,22.2],[109.0,21.2],[109.2,13.0],[105.0,8.8],[101.2,13.5],[100.0,6.5],[103.8,1.3],[101.0,3.2],[98.0,8.0],[97.2,16.5],[92.0,22.0],[88.0,22.0],[85.0,19.0],[80.2,13.0],[77.5,8.1],[73.0,15.0],[72.5,21.0],[68.0,24.0],[62.0,25.0],[56.5,27.0],[50.0,30.0],[48.0,29.0],[55.5,24.2],[59.5,22.5],[54.0,17.0],[45.0,12.8],[43.2,13.0],[39.0,21.0],[35.5,28.0],[35.2,33.5],[36.0,37.0],[30.0,36.2],[27.0,38.0],[27.0,41.0]],
       // Sri Lanka
-      [[80,6],[82,7],[81,10],[80,9],[80,6]],
-      // Japan (Honshu, Kyushu, Shikoku, Hokkaido)
-      [[130,31],[134,34],[137,37],[140,36],[141,41],[140,41],[136,35.5],[131,33.5],[130,31]],
-      [[140,42],[145,43],[144,45],[141,45],[140,42]],
-      // Taiwan & Philippines
-      [[120,22],[122,22],[122,25],[120,25],[120,22]],
-      [[120,14],[122,13],[122,18],[120,18],[120,14]],
-      [[123,7],[126,7],[126,10],[123,9],[123,7]],
+      [[79.7,6.0],[81.8,7.0],[81.4,9.8],[80.0,9.5],[79.7,6.0]],
+      // Japan (Kyushu, Shikoku, Honshu, Hokkaido)
+      [[130.2,31.2],[132.0,33.2],[134.5,34.2],[137.5,37.0],[140.5,35.5],[141.6,41.2],[140.2,41.3],[136.2,35.3],[131.0,33.5],[130.2,31.2]],
+      [[140.0,42.0],[145.5,43.3],[144.6,45.2],[141.2,45.0],[140.0,42.0]],
+      // Taiwan, Philippines & Guam
+      [[120.1,22.0],[122.0,22.0],[121.9,25.2],[120.2,25.0],[120.1,22.0]],
+      [[119.8,14.5],[122.3,13.0],[122.2,18.4],[120.4,18.2],[119.8,14.5]],
+      [[123.0,7.0],[126.2,7.0],[126.0,9.8],[123.2,9.5],[123.0,7.0]],
+      [[144.6,13.2],[144.9,13.2],[144.9,13.6],[144.6,13.6],[144.6,13.2]],
       // Sumatra, Java, Borneo, Sulawesi & New Guinea
-      [[95,5],[104,-6],[106,-6],[98,3],[95,5]],
-      [[106,-6],[114,-8],[114,-7],[106,-6]],
-      [[109,1],[117,6],[118,1],[115,-4],[110,-3],[109,1]],
-      [[119,-5],[123,-4],[125,1],[120,1],[119,-5]],
-      [[131,-1],[141,-3],[148,-10],[141,-9],[135,-5],[131,-1]],
+      [[95.3,5.5],[104.2,-5.8],[106.0,-5.8],[98.0,3.2],[95.3,5.5]],
+      [[105.5,-6.2],[114.4,-8.6],[114.2,-7.0],[106.0,-6.0],[105.5,-6.2]],
+      [[109.0,1.5],[117.5,6.8],[118.5,1.0],[115.2,-4.0],[110.0,-3.0],[109.0,1.5]],
+      [[119.2,-5.2],[123.2,-4.0],[125.2,1.5],[120.2,1.2],[119.2,-5.2]],
+      [[131.0,-1.0],[141.0,-2.8],[150.5,-10.5],[141.0,-9.2],[135.0,-5.0],[131.0,-1.0]],
       // Australia & Tasmania
-      [[114,-22],[122,-18],[131,-12],[136,-12],[136,-15],[141,-17],[142,-11],[146,-19],[151,-24],[153,-28],[150,-37],[146,-39],[140,-38],[136,-35],[131,-32],[123,-34],[115,-34],[114,-28],[114,-22]],
-      [[145,-41],[148,-41],[147,-43],[145,-43],[145,-41]],
-      // New Zealand
-      [[173,-35],[178,-38],[175,-41],[174,-40],[173,-35]],
-      [[167,-46],[171,-46],[174,-41],[172,-41],[167,-46]]
+      [[114.0,-22.0],[122.2,-18.0],[131.0,-12.2],[136.0,-12.2],[136.0,-15.0],[141.5,-17.5],[142.5,-10.8],[146.5,-19.0],[151.0,-24.0],[153.5,-28.0],[150.2,-37.5],[146.2,-39.0],[140.0,-38.0],[136.0,-35.0],[131.0,-32.0],[123.0,-34.0],[115.0,-34.0],[114.0,-28.0],[114.0,-22.0]],
+      [[145.0,-41.0],[148.3,-41.0],[147.2,-43.4],[145.2,-43.2],[145.0,-41.0]],
+      // New Zealand & South Pacific (French Polynesia, Samoa, Fiji, New Caledonia)
+      [[173.0,-34.8],[178.2,-37.8],[175.0,-41.4],[174.0,-40.5],[173.0,-34.8]],
+      [[166.5,-46.4],[171.0,-46.2],[173.8,-41.2],[172.0,-41.5],[166.5,-46.4]],
+      [[-150.0,-17.4],[-149.2,-17.5],[-149.4,-17.8],[-150.0,-17.6],[-150.0,-17.4]],
+      [[-171.8,-14.2],[-170.5,-14.3],[-170.6,-14.4],[-171.8,-14.3],[-171.8,-14.2]],
+      [[177.2,-17.6],[179.8,-18.1],[178.0,-19.0],[177.2,-18.0],[177.2,-17.6]],
+      [[164.0,-20.2],[167.0,-22.2],[166.5,-22.5],[164.2,-20.6],[164.0,-20.2]],
+      // Antarctica Continental Coastline
+      [[-180,-72],[-150,-75],[-115,-74],[-75,-71],[-60,-65],[-40,-76],[-10,-70],[25,-70],[60,-68],[95,-66],[130,-66],[165,-72],[180,-74],[180,-78],[-180,-78]]
     ];
 
-    // Major Inland Lakes & Seas cut into landmass polygons for extra map detail
+    // Inland Lakes & Seas
     const WATER_POLYGONS = [
-      // Great Lakes (North America)
-      [[-92,47],[-85,46.5],[-84.5,48],[-89.5,48.8],[-92,47]],
-      [[-88,45.5],[-85,45.5],[-85.5,42.5],[-87.8,42.2],[-88,45.5]],
-      [[-84.5,45.5],[-80,45.5],[-82.5,43.2],[-84.5,45.5]],
-      [[-83,42],[-79,42.8],[-79.5,41.6],[-83,42]],
-      [[-79.5,43.3],[-76.5,43.5],[-76.8,44.2],[-79.5,43.8],[-79.5,43.3]],
-      // Caspian Sea
-      [[47,46],[50,45],[54,41],[53,37],[49,38],[48,42],[47,46]],
-      // Black Sea
-      [[28,42],[33,44.5],[41,42],[39,41],[32,41],[28,42]]
+      // Great Lakes
+      [[-92.0,47.0],[-84.8,46.4],[-84.5,48.2],[-89.5,48.9],[-92.0,47.0]],
+      [[-88.0,45.6],[-85.0,45.6],[-85.5,42.5],[-87.8,42.2],[-88.0,45.6]],
+      [[-84.5,45.6],[-79.8,45.6],[-82.5,43.2],[-84.5,45.6]],
+      [[-83.2,41.8],[-78.9,42.8],[-79.5,41.5],[-83.2,41.8]],
+      [[-79.6,43.3],[-76.3,43.5],[-76.6,44.2],[-79.6,43.8],[-79.6,43.3]],
+      // Caspian Sea, Black Sea & Red Sea
+      [[47.0,46.2],[50.2,45.0],[54.0,41.0],[53.0,37.2],[49.0,38.5],[48.2,42.0],[47.0,46.2]],
+      [[27.8,42.2],[33.5,44.6],[41.5,42.0],[39.0,41.0],[32.0,41.0],[27.8,42.2]],
+      [[33.0,28.0],[35.0,27.5],[42.5,14.0],[43.3,12.8],[41.0,15.5],[35.0,26.0],[33.0,28.0]]
     ];
 
-    // Subtle mountain ridge lines ([lon, lat] points)
+    // Mountain Ridges
     const MOUNTAIN_RIDGES = [
-      [[-115,58],[-114,50],[-111,43],[-106,37]], // Rockies
-      [[-70,-15],[-70,-28],[-71,-42]], // Andes
-      [[6,46],[10,47],[14,47]], // Alps
-      [[70,36],[80,34],[88,28],[96,30]] // Himalayas
+      [[-115,58],[-114,50],[-111,43],[-106,37]],
+      [[-70,-15],[-70,-28],[-71,-42]],
+      [[6,46],[10,47],[14,47]],
+      [[70,36],[80,34],[88,28],[96,30]]
     ];
 
     function project(lon, lat, w, h) {
@@ -936,15 +752,14 @@
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Deep ocean gradient
       const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
-      oceanGrad.addColorStop(0, "#171d26");
-      oceanGrad.addColorStop(0.5, "#1f2733");
-      oceanGrad.addColorStop(1, "#161b24");
+      oceanGrad.addColorStop(0, "#151a22");
+      oceanGrad.addColorStop(0.5, "#1d2430");
+      oceanGrad.addColorStop(1, "#141921");
       ctx.fillStyle = oceanGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Timezone & latitude grid lines
+      // Longitude & Latitude lines (including Arctic/Antarctic circles)
       for (let hr = 1; hr < 24; hr++) {
         const x = (hr / 24) * w;
         ctx.beginPath();
@@ -954,19 +769,22 @@
         ctx.lineWidth = 1;
         ctx.stroke();
       }
-      [60, 45, 30, 15, 0, -15, -30, -45].forEach(lat => {
+      [66.5, 45, 23.5, 0, -23.5, -45, -66.5].forEach(lat => {
         const [, y] = project(0, lat, w, h);
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
-        ctx.strokeStyle = lat === 0 ? "rgba(255, 255, 255, 0.16)" : "rgba(255, 255, 255, 0.045)";
-        ctx.lineWidth = lat === 0 ? 1.1 : 0.8;
+        const isSpecial = lat === 0 || Math.abs(lat) === 66.5;
+        ctx.strokeStyle = lat === 0 ? "rgba(255, 255, 255, 0.16)" :
+                          isSpecial ? "rgba(120, 175, 255, 0.14)" :
+                          "rgba(255, 255, 255, 0.045)";
+        ctx.lineWidth = isSpecial ? 1 : 0.8;
         ctx.stroke();
       });
 
       // Continents & Islands
-      ctx.fillStyle = "#5b6474";
-      ctx.strokeStyle = "#7d879b";
+      ctx.fillStyle = "#5c6576";
+      ctx.strokeStyle = "#818ca1";
       ctx.lineWidth = 0.85;
       LAND_POLYGONS.forEach(poly => {
         ctx.beginPath();
@@ -981,8 +799,8 @@
       });
 
       // Inland Lakes & Seas
-      ctx.fillStyle = "#1d2531";
-      ctx.strokeStyle = "#737d90";
+      ctx.fillStyle = "#1a212c";
+      ctx.strokeStyle = "#768195";
       ctx.lineWidth = 0.6;
       WATER_POLYGONS.forEach(poly => {
         ctx.beginPath();
@@ -996,9 +814,9 @@
         ctx.stroke();
       });
 
-      // Subtle Mountain Ranges
-      ctx.strokeStyle = "rgba(220, 228, 242, 0.24)";
-      ctx.lineWidth = 1.4;
+      // Mountain Ridges
+      ctx.strokeStyle = "rgba(225, 232, 245, 0.24)";
+      ctx.lineWidth = 1.35;
       ctx.lineCap = "round";
       MOUNTAIN_RIDGES.forEach(ridge => {
         ctx.beginPath();
@@ -1035,7 +853,6 @@
       ctx.fillStyle = "rgba(7, 9, 14, 0.5)";
       ctx.fill();
 
-      // Warm twilight line along solar terminator
       ctx.beginPath();
       termPts.forEach(([px, py], idx) => {
         if (idx === 0) ctx.moveTo(px, py);
@@ -1048,7 +865,6 @@
       ctx.restore();
     }
 
-    // Render city dots + collision-resolved weather badges + leader lines
     function drawMapAndPins() {
       const now = new Date();
       drawCanvasMap(now);
@@ -1065,13 +881,7 @@
         .filter(Boolean)
         .map(city => {
           const [ax, ay] = project(city.lon, city.lat, w, h);
-          return {
-            city,
-            ax,
-            ay,
-            bx: ax,
-            by: ay - 22
-          };
+          return { city, ax, ay, bx: ax, by: ay - 22 };
         });
 
       const boxW = 116;
@@ -1268,7 +1078,7 @@
 
     window.dropCity = id => {
       selectedIds = selectedIds.filter(x => x !== id);
-      localStorage.setItem("wc_global_ids_v2", JSON.stringify(selectedIds));
+      localStorage.setItem("wc_global_ids_v3", JSON.stringify(selectedIds));
       renderDials();
     };
 
@@ -1287,17 +1097,23 @@
       ul.innerHTML = "";
       const matches = CITIES
         .filter(c => !selectedIds.includes(c.id))
-        .filter(c => !q || c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q));
+        .filter(c => !q || c.name.toLowerCase().includes(q) || c.place.toLowerCase().includes(q));
 
-      document.getElementById("drawer-count").textContent = `Cities (${matches.length})`;
+      document.getElementById("drawer-count").textContent = `By Population (${matches.length})`;
 
       matches.forEach(c => {
         const li = document.createElement("li");
         li.className = "drawer-item";
-        li.innerHTML = `<span>${c.name}</span><span class="drawer-country">${c.country}</span>`;
+        li.innerHTML = `
+          <div class="drawer-left">
+            <span>${c.name}</span>
+            <span class="drawer-place">${c.place}</span>
+          </div>
+          <span class="drawer-pop">${formatPop(c.pop)}</span>
+        `;
         li.onclick = () => {
           selectedIds.push(c.id);
-          localStorage.setItem("wc_global_ids_v2", JSON.stringify(selectedIds));
+          localStorage.setItem("wc_global_ids_v3", JSON.stringify(selectedIds));
           drawer.classList.remove("open");
           renderDials();
           fetchAllWeather();
