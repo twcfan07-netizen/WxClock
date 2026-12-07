@@ -39,7 +39,6 @@
       height: 100%;
     }
 
-    /* Top Header */
     .topbar {
       height: 44px;
       background: rgba(255, 255, 255, 0.96);
@@ -87,7 +86,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Compact Horizontal City Scroll Bar */
     .city-strip-bar {
       display: none;
       align-items: center;
@@ -104,7 +102,7 @@
     }
 
     .strip-search {
-      width: 138px;
+      width: 142px;
       flex-shrink: 0;
       padding: 5px 8px;
       border: 1px solid #d4d8e0;
@@ -163,7 +161,6 @@
       padding: 4px 6px;
     }
 
-    /* Main Split View */
     .main-split {
       flex: 1;
       display: flex;
@@ -172,7 +169,6 @@
       overflow: hidden;
     }
 
-    /* Analog Clock Grid */
     .clock-stage {
       flex: 0.72;
       min-height: 94px;
@@ -302,7 +298,6 @@
       pointer-events: none;
     }
 
-    /* Expanded Canvas World Map Stage */
     .map-pane {
       flex: 1.55;
       min-height: 0;
@@ -349,7 +344,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      background: rgba(15, 19, 26, 0.82);
+      background: rgba(15, 19, 26, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 7px;
       padding: 2px 6px;
@@ -419,7 +414,6 @@
       <button class="topbar-btn add" id="btn-add">+</button>
     </header>
 
-    <!-- Compact Horizontal Scroll Strip for Adding Any City or Town -->
     <div class="city-strip-bar" id="city-strip-bar">
       <input
         class="strip-search"
@@ -439,7 +433,7 @@
         <canvas id="world-canvas"></canvas>
         <div class="pins-layer" id="pins-layer"></div>
         <div class="map-controls">
-          <button class="map-pill" id="cond-cycle" title="Cycle all Bubba Weather conditions (Live / All)">Live Conds</button>
+          <button class="map-pill" id="cond-cycle" title="Cycle Bubba Weather conditions">Live Conds</button>
           <button class="map-pill" id="unit-toggle" title="Toggle °F / °C">°F</button>
         </div>
       </section>
@@ -448,29 +442,19 @@
 
   <script>
     const ICON_BASE = "https://raw.githubusercontent.com/twcfan07-netizen/Bubba-Weather/main/";
-
     const LAT_TOP = 84;
     const LAT_BOT = -78;
 
-    // [city, countryOrTerritory, ianaTimezone, lat, lon, population]
     const RAW_ENTRIES = [
       ["Tokyo", "Japan", "Asia/Tokyo", 35.6762, 139.6503, 37400000],
-      ["Osaka", "Japan", "Asia/Tokyo", 34.6937, 135.5023, 19000000],
       ["Delhi", "India", "Asia/Kolkata", 28.6139, 77.2090, 32900000],
-      ["Mumbai", "India", "Asia/Kolkata", 19.0760, 72.8777, 21300000],
-      ["Bengaluru", "India", "Asia/Kolkata", 12.9716, 77.5946, 13600000],
       ["Shanghai", "China", "Asia/Shanghai", 31.2304, 121.4737, 29200000],
+      ["São Paulo", "Brazil", "America/Sao_Paulo", -23.5505, -46.6333, 22600000],
+      ["Mexico City", "Mexico", "America/Mexico_City", 19.4326, -99.1332, 22100000],
+      ["Cairo", "Egypt", "Africa/Cairo", 30.0444, 31.2357, 22100000],
+      ["Mumbai", "India", "Asia/Kolkata", 19.0760, 72.8777, 21300000],
       ["Beijing", "China", "Asia/Shanghai", 39.9042, 116.4074, 21800000],
       ["Dhaka", "Bangladesh", "Asia/Dhaka", 23.8103, 90.4125, 23200000],
-      ["Chittagong", "Bangladesh", "Asia/Dhaka", 22.3569, 91.7832, 5300000],
-      ["São Paulo", "Brazil", "America/Sao_Paulo", -23.5505, -46.6333, 22600000],
-      ["Rio de Janeiro", "Brazil", "America/Sao_Paulo", -22.9068, -43.1729, 13700000],
-      ["Manaus", "Brazil", "America/Manaus", -3.1190, -60.0217, 2300000],
-      ["Cairo", "Egypt", "Africa/Cairo", 30.0444, 31.2357, 22100000],
-      ["Alexandria", "Egypt", "Africa/Cairo", 31.2001, 29.9187, 5500000],
-      ["Mexico City", "Mexico", "America/Mexico_City", 19.4326, -99.1332, 22100000],
-      ["Guadalajara", "Mexico", "America/Mexico_City", 20.6597, -103.3496, 5300000],
-      ["Cancún", "Mexico", "America/Cancun", 21.1619, -86.8515, 950000],
       ["New York", "United States", "America/New_York", 40.7128, -74.0060, 19000000],
       ["Los Angeles", "United States", "America/Los_Angeles", 34.0522, -118.2437, 12000000],
       ["Chicago", "United States", "America/Chicago", 41.8781, -87.6298, 8900000],
@@ -480,122 +464,19 @@
       ["Seattle", "United States", "America/Los_Angeles", 47.6062, -122.3321, 4100000],
       ["Honolulu", "United States", "Pacific/Honolulu", 21.3069, -157.8583, 1000000],
       ["Anchorage", "United States", "America/Anchorage", 61.2181, -149.9003, 290000],
-      ["Karachi", "Pakistan", "Asia/Karachi", 24.8607, 67.0011, 17200000],
-      ["Lahore", "Pakistan", "Asia/Karachi", 31.5204, 74.3587, 13900000],
-      ["Istanbul", "Turkey", "Europe/Istanbul", 41.0082, 28.9784, 15800000],
-      ["Ankara", "Turkey", "Europe/Istanbul", 39.9334, 32.8597, 5800000],
-      ["Buenos Aires", "Argentina", "America/Argentina/Buenos_Aires", -34.6037, -58.3816, 15500000],
-      ["Córdoba", "Argentina", "America/Argentina/Cordoba", -31.4201, -64.1888, 1600000],
-      ["Lagos", "Nigeria", "Africa/Lagos", 6.5244, 3.3792, 15900000],
-      ["Abuja", "Nigeria", "Africa/Lagos", 9.0765, 7.3986, 3800000],
-      ["Manila", "Philippines", "Asia/Manila", 14.5995, 120.9842, 14600000],
-      ["Cebu City", "Philippines", "Asia/Manila", 10.3157, 123.8854, 3200000],
-      ["Moscow", "Russia", "Europe/Moscow", 55.7558, 37.6173, 13100000],
-      ["St. Petersburg", "Russia", "Europe/Moscow", 59.9311, 30.3609, 5600000],
-      ["Novosibirsk", "Russia", "Asia/Novosibirsk", 55.0084, 82.9357, 1630000],
-      ["Vladivostok", "Russia", "Asia/Vladivostok", 43.1332, 131.9113, 600000],
-      ["Kinshasa", "DR Congo", "Africa/Kinshasa", -4.4419, 15.2663, 16300000],
-      ["Lubumbashi", "DR Congo", "Africa/Lubumbashi", -11.6647, 27.4794, 2700000],
-      ["Lima", "Peru", "America/Lima", -12.0464, -77.0428, 11200000],
-      ["Cusco", "Peru", "America/Lima", -13.5319, -71.9675, 500000],
-      ["Bangkok", "Thailand", "Asia/Bangkok", 13.7563, 100.5018, 11000000],
-      ["Chiang Mai", "Thailand", "Asia/Bangkok", 18.7883, 98.9853, 1200000],
-      ["Bogotá", "Colombia", "America/Bogota", 4.7110, -74.0721, 11500000],
-      ["Medellín", "Colombia", "America/Bogota", 6.2442, -75.5812, 4000000],
       ["Paris", "France", "Europe/Paris", 48.8566, 2.3522, 11200000],
-      ["Marseille", "France", "Europe/Paris", 43.2965, 5.3698, 1750000],
-      ["Jakarta", "Indonesia", "Asia/Jakarta", -6.2088, 106.8456, 10700000],
-      ["Denpasar (Bali)", "Indonesia", "Asia/Makassar", -8.6705, 115.2126, 2400000],
       ["London", "United Kingdom", "Europe/London", 51.5072, -0.1276, 9600000],
-      ["Edinburgh", "United Kingdom", "Europe/London", 55.9533, -3.1883, 550000],
-      ["Seoul", "South Korea", "Asia/Seoul", 37.5665, 126.9780, 9900000],
-      ["Busan", "South Korea", "Asia/Seoul", 35.1796, 129.0756, 3400000],
-      ["Tehran", "Iran", "Asia/Tehran", 35.6892, 51.3890, 9400000],
-      ["Mashhad", "Iran", "Asia/Tehran", 36.2605, 59.6168, 3400000],
-      ["Ho Chi Minh City", "Vietnam", "Asia/Ho_Chi_Minh", 10.8231, 106.6297, 9300000],
-      ["Hanoi", "Vietnam", "Asia/Bangkok", 21.0285, 105.8542, 8500000],
-      ["Riyadh", "Saudi Arabia", "Asia/Riyadh", 24.7136, 46.6753, 7700000],
-      ["Jeddah", "Saudi Arabia", "Asia/Riyadh", 21.4858, 39.1925, 4800000],
-      ["Hong Kong", "China / SAR", "Asia/Hong_Kong", 22.3193, 114.1694, 7500000],
-      ["Toronto", "Canada", "America/Toronto", 43.6532, -79.3832, 6400000],
-      ["Vancouver", "Canada", "America/Vancouver", 49.2827, -123.1207, 2700000],
-      ["Montréal", "Canada", "America/Toronto", 45.5017, -73.5673, 4300000],
-      ["Madrid", "Spain", "Europe/Madrid", 40.4168, -3.7038, 6700000],
-      ["Barcelona", "Spain", "Europe/Madrid", 41.3874, 2.1686, 5600000],
-      ["Santiago", "Chile", "America/Santiago", -33.4489, -70.6693, 6900000],
-      ["Valparaíso", "Chile", "America/Santiago", -33.0472, -71.6127, 950000],
-      ["Singapore", "Singapore", "Asia/Singapore", 1.3521, 103.8198, 6000000],
-      ["Johannesburg", "South Africa", "Africa/Johannesburg", -26.2041, 28.0473, 6100000],
-      ["Cape Town", "South Africa", "Africa/Johannesburg", -33.9249, 18.4241, 4900000],
-      ["Baghdad", "Iraq", "Asia/Baghdad", 33.3152, 44.3661, 7800000],
-      ["Erbil", "Iraq", "Asia/Baghdad", 36.1911, 44.0092, 1600000],
       ["Sydney", "Australia", "Australia/Sydney", -33.8688, 151.2093, 5400000],
       ["Melbourne", "Australia", "Australia/Melbourne", -37.8136, 144.9631, 5200000],
-      ["Perth", "Australia", "Australia/Perth", -31.9505, 115.8605, 2200000],
-      ["Nairobi", "Kenya", "Africa/Nairobi", -1.2921, 36.8219, 5300000],
-      ["Mombasa", "Kenya", "Africa/Nairobi", -4.0435, 39.6682, 1400000],
-      ["Rome", "Italy", "Europe/Rome", 41.9028, 12.4964, 4300000],
-      ["Milan", "Italy", "Europe/Rome", 45.4642, 9.1900, 3150000],
-      ["Berlin", "Germany", "Europe/Berlin", 52.5200, 13.4050, 3750000],
-      ["Munich", "Germany", "Europe/Berlin", 48.1351, 11.5820, 1550000],
-      ["Casablanca", "Morocco", "Africa/Casablanca", 33.5731, -7.5898, 3900000],
-      ["Marrakech", "Morocco", "Africa/Casablanca", 31.6295, -7.9811, 1400000],
-      ["Kabul", "Afghanistan", "Asia/Kabul", 34.5553, 69.2075, 4800000],
-      ["Herat", "Afghanistan", "Asia/Kabul", 34.3482, 62.1997, 600000],
-      ["Algiers", "Algeria", "Africa/Algiers", 36.7538, 3.0588, 2900000],
-      ["Oran", "Algeria", "Africa/Algiers", 35.6971, -0.6308, 1500000],
-      ["Taipei", "Taiwan", "Asia/Taipei", 25.0330, 121.5654, 2600000],
-      ["Kaohsiung", "Taiwan", "Asia/Taipei", 22.6273, 120.3014, 1500000],
-      ["Abu Dhabi", "UAE", "Asia/Dubai", 24.4539, 54.3773, 1600000],
-      ["Dubai", "UAE", "Asia/Dubai", 25.2048, 55.2708, 3650000],
-      ["Athens", "Greece", "Europe/Athens", 37.9838, 23.7275, 3150000],
-      ["Thessaloniki", "Greece", "Europe/Athens", 40.6401, 22.9444, 1050000],
-      ["Lisbon", "Portugal", "Europe/Lisbon", 38.7223, -9.1393, 2950000],
-      ["Porto", "Portugal", "Europe/Lisbon", 41.1579, -8.6291, 1350000],
-      ["Warsaw", "Poland", "Europe/Warsaw", 52.2297, 21.0122, 1860000],
-      ["Kraków", "Poland", "Europe/Warsaw", 50.0647, 19.9450, 800000],
-      ["Stockholm", "Sweden", "Europe/Stockholm", 59.3293, 18.0686, 1650000],
-      ["Gothenburg", "Sweden", "Europe/Stockholm", 57.7089, 11.9746, 620000],
-      ["Oslo", "Norway", "Europe/Oslo", 59.9139, 10.7522, 1080000],
-      ["Bergen", "Norway", "Europe/Oslo", 60.3913, 5.3221, 290000],
-      ["Helsinki", "Finland", "Europe/Helsinki", 60.1699, 24.9384, 1340000],
-      ["Tampere", "Finland", "Europe/Helsinki", 61.4978, 23.7610, 250000],
-      ["Copenhagen", "Denmark", "Europe/Copenhagen", 55.6761, 12.5683, 1380000],
-      ["Aarhus", "Denmark", "Europe/Copenhagen", 56.1629, 10.2039, 290000],
-      ["Dublin", "Ireland", "Europe/Dublin", 53.3498, -6.2603, 1450000],
-      ["Cork", "Ireland", "Europe/Dublin", 51.8985, -8.4756, 220000],
-      ["Auckland", "New Zealand", "Pacific/Auckland", -36.8509, 174.7645, 1680000],
-      ["Wellington", "New Zealand", "Pacific/Auckland", -41.2865, 174.7762, 420000],
-      ["Reykjavik", "Iceland", "Atlantic/Reykjavik", 64.1466, -21.9426, 140000],
-      ["Akureyri", "Iceland", "Atlantic/Reykjavik", 65.6835, -18.0878, 20000],
-      ["San Juan", "Puerto Rico (US)", "America/Puerto_Rico", 18.4655, -66.1057, 2400000],
-      ["Papeete", "French Polynesia (FR)", "Pacific/Tahiti", -17.5516, -149.5585, 136000],
       ["Rikitea", "French Polynesia (FR)", "Pacific/Gambier", -23.1222, -134.9700, 500],
-      ["Hagåtña", "Guam (US)", "Pacific/Guam", 13.4443, 144.7937, 170000],
-      ["Pago Pago", "American Samoa (US)", "Pacific/Pago_Pago", -14.2756, -170.7020, 46000],
-      ["Nouméa", "New Caledonia (FR)", "Pacific/Noumea", -22.2758, 166.4580, 180000],
-      ["Saint-Denis", "Réunion (FR)", "Indian/Reunion", -20.8823, 55.4504, 155000],
-      ["Willemstad", "Curaçao (NL)", "America/Curacao", 12.1696, -68.9900, 150000],
-      ["Oranjestad", "Aruba (NL)", "America/Aruba", 12.5211, -70.0365, 107000],
-      ["Nuuk", "Greenland (DK)", "America/Nuuk", 64.1814, -51.6941, 19600],
-      ["Ilulissat", "Greenland (DK)", "America/Nuuk", 69.2198, -51.0986, 4800],
-      ["Thule / Pituffik", "Greenland (DK)", "America/Thule", 76.5312, -68.7032, 150],
-      ["Danmarkshavn", "Greenland (DK)", "America/Danmarkshavn", 76.7681, -18.6656, 8],
-      ["Longyearbyen", "Svalbard (NO)", "Arctic/Longyearbyen", 78.2232, 15.6267, 2500],
-      ["Stanley", "Falkland Islands (UK)", "Atlantic/Stanley", -51.6977, -57.8517, 2500],
-      ["Adamstown", "Pitcairn Islands (UK)", "Pacific/Pitcairn", -25.0667, -130.1000, 47],
-      ["Iqaluit", "Canada (Nunavut)", "America/Iqaluit", 63.7467, -68.5170, 7500],
-      ["Rankin Inlet", "Canada (Nunavut)", "America/Rankin_Inlet", 62.8085, -92.0853, 2900],
-      ["Inuvik", "Canada (NWT)", "America/Inuvik", 68.3607, -133.7230, 3100],
-      ["Resolute", "Canada (Nunavut)", "America/Resolute", 74.6973, -94.8297, 180],
-      ["Alert", "Canada (Nunavut)", "America/Resolute", 82.5018, -62.3481, 6],
-      ["McMurdo Station", "Antarctica", "Antarctica/McMurdo", -77.8419, 166.6863, 1000],
-      ["Rothera Station", "Antarctica", "Antarctica/Rothera", -67.5686, -68.1258, 120],
-      ["Troll Station", "Antarctica", "Antarctica/Troll", -72.0114, 2.5350, 40]
+      ["Reykjavik", "Iceland", "Atlantic/Reykjavik", 64.1466, -21.9426, 140000],
+      ["Cape Town", "South Africa", "Africa/Johannesburg", -33.9249, 18.4241, 4900000],
+      ["Singapore", "Singapore", "Asia/Singapore", 1.3521, 103.8198, 6000000],
+      ["Toronto", "Canada", "America/Toronto", 43.6532, -79.3832, 6400000],
+      ["Buenos Aires", "Argentina", "America/Argentina/Buenos_Aires", -34.6037, -58.3816, 15500000]
     ];
 
-    const customCities = JSON.parse(localStorage.getItem("wc_custom_cities_v1") || "[]");
-
+    const customCities = JSON.parse(localStorage.getItem("wc_custom_cities_v2") || "[]");
     const BUILTIN_CITIES = RAW_ENTRIES
       .sort((a, b) => b[5] - a[5])
       .map((r, i) => ({
@@ -622,7 +503,7 @@
       return hit ? hit.id : CITIES[0].id;
     }
 
-    let selectedIds = JSON.parse(localStorage.getItem("wc_global_ids_v4")) || [
+    let selectedIds = JSON.parse(localStorage.getItem("wc_selected_ids_v2")) || [
       findCityIdByName("Charlotte, NC"),
       findCityIdByName("New York"),
       findCityIdByName("Paris"),
@@ -631,7 +512,7 @@
       findCityIdByName("Melbourne")
     ];
 
-    let useFahrenheit = JSON.parse(localStorage.getItem("wc_use_f") ?? "true");
+    let useFahrenheit = JSON.parse(localStorage.getItem("wc_use_f_v2") ?? "true");
     let weatherMap = {};
     let editMode = false;
     let searchTimer = null;
@@ -685,7 +566,7 @@
       return false;
     }
 
-    function weatherCodeToCondition(code, isDay, tempC = 18, windKmh = 10) {
+    function resolveWeatherCondition(code, isDay, tempC = 18, windKmh = 10) {
       const c = Number(code);
       const day = Boolean(isDay);
       const t = typeof tempC === "number" ? tempC : 18;
@@ -720,57 +601,33 @@
       return "Partly Cloudy";
     }
 
-    function getBubbaIconFile(condition, isDay) {
+    function resolveConditionIcon(condition, isDay) {
       const day = Boolean(isDay);
       switch (condition) {
-        case "Sunny":
-          return "sunny.png";
-        case "Clear":
-          return "clear.png";
-        case "Mostly Sunny":
-          return "mostly sunny.png";
-        case "Mostly Clear":
-          return "mostly clear.png";
-        case "Partly Cloudy":
-          return day ? "partly cloudy.png" : "Partly Cloudy.png";
-        case "Overcast":
-          return "cloudy.png";
-        case "Fog":
-          return "fog.png";
-        case "Drizzle":
-          return "drizzle.png";
-        case "Frz Rain":
-          return "frz rain.png";
-        case "Showers":
-          return day ? "sun shower.png" : "moon shower.png";
-        case "Rain":
-          return day ? "sun shower.png" : "rain.png";
-        case "Heavy Rain":
-          return "heavy rain.png";
-        case "Sleet":
-          return "sleet.png";
-        case "Wintry Mix":
-          return "wintry mix.png";
-        case "Light Snow":
-          return "light snow.png";
-        case "Snow":
-          return "snow.png";
-        case "Heavy Snow":
-          return "heavy snow.png";
-        case "Flurries":
-          return "flurries.png";
-        case "Hail":
-          return "hail.png";
-        case "Thunderstorm":
-          return "thunderstorm.png";
-        case "Windy":
-          return "windy.png";
-        case "Frigid":
-          return "frigid.png";
-        case "Sweltering":
-          return "sweltering.png";
-        default:
-          return day ? "partly cloudy.png" : "Partly Cloudy.png";
+        case "Sunny": return "sunny.png";
+        case "Clear": return "clear.png";
+        case "Mostly Sunny": return "mostly sunny.png";
+        case "Mostly Clear": return "mostly clear.png";
+        case "Partly Cloudy": return day ? "partly cloudy.png" : "Partly Cloudy.png";
+        case "Overcast": return "cloudy.png";
+        case "Fog": return "fog.png";
+        case "Drizzle": return "drizzle.png";
+        case "Frz Rain": return "frz rain.png";
+        case "Showers": return day ? "sun shower.png" : "moon shower.png";
+        case "Rain": return day ? "sun shower.png" : "rain.png";
+        case "Heavy Rain": return "heavy rain.png";
+        case "Sleet": return "sleet.png";
+        case "Wintry Mix": return "wintry mix.png";
+        case "Light Snow": return "light snow.png";
+        case "Snow": return "snow.png";
+        case "Heavy Snow": return "heavy snow.png";
+        case "Flurries": return "flurries.png";
+        case "Hail": return "hail.png";
+        case "Thunderstorm": return "thunderstorm.png";
+        case "Windy": return "windy.png";
+        case "Frigid": return "frigid.png";
+        case "Sweltering": return "sweltering.png";
+        default: return day ? "partly cloudy.png" : "Partly Cloudy.png";
       }
     }
 
@@ -779,113 +636,45 @@
       return `${val}°${useFahrenheit ? "F" : "C"}`;
     }
 
-    async function fetchAllWeather() {
-      const list = selectedIds.map(id => CITIES.find(c => c.id === id)).filter(Boolean);
-      for (const city of list) {
-        try {
-          const r = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,wind_speed_10m,is_day,weather_code&timezone=auto&temperature_unit=celsius&wind_speed_unit=kmh`
-          );
-          const json = await r.json();
-          if (json.current) {
-            weatherMap[city.id] = {
-              tempC: json.current.temperature_2m,
-              windKmh: json.current.wind_speed_10m,
-              isDay: Number(json.current.is_day) === 1,
-              code: Number(json.current.weather_code)
-            };
-          }
-        } catch (_) {}
-      }
+    async function loadWeatherCodes() {
+      const cities = selectedIds.map(id => CITIES.find(c => c.id === id)).filter(Boolean);
+      if (!cities.length) return;
+
+      const lats = cities.map(c => c.lat).join(",");
+      const lons = cities.map(c => c.lon).join(",");
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,wind_speed_10m,is_day,weather_code&timezone=auto&temperature_unit=celsius&wind_speed_unit=kmh`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : [data];
+
+        rows.forEach((entry, idx) => {
+          const city = cities[idx];
+          if (!city || !entry || !entry.current) return;
+          weatherMap[city.id] = {
+            tempC: Number(entry.current.temperature_2m),
+            windKmh: Number(entry.current.wind_speed_10m),
+            isDay: Number(entry.current.is_day) === 1,
+            code: Number(entry.current.weather_code)
+          };
+        });
+      } catch (_) {}
+
       drawMapAndPins();
     }
 
     const LAND_POLYGONS = [
       [[-168.0,66.0],[-165.4,63.3],[-161.8,59.0],[-157.5,57.4],[-153.8,58.2],[-150.2,60.3],[-146.5,60.4],[-141.0,59.8],[-136.5,58.2],[-133.6,55.5],[-129.8,54.2],[-127.6,50.7],[-125.5,49.1],[-124.6,48.3],[-122.6,47.6],[-124.2,46.2],[-124.5,42.8],[-123.8,40.4],[-122.5,38.0],[-121.9,36.6],[-119.5,34.4],[-117.2,32.6],[-114.7,31.8],[-114.6,29.5],[-112.4,27.8],[-110.2,24.2],[-109.5,23.0],[-106.4,23.2],[-105.3,20.6],[-102.2,18.4],[-98.4,16.4],[-95.2,15.9],[-92.3,14.6],[-89.0,13.4],[-86.8,12.2],[-84.5,10.5],[-83.1,9.0],[-79.6,8.9],[-77.8,8.2],[-79.5,9.6],[-82.7,10.8],[-83.8,14.5],[-86.0,15.8],[-88.2,16.2],[-88.3,18.4],[-87.0,21.2],[-90.3,21.2],[-91.6,18.7],[-94.8,18.2],[-97.2,22.2],[-97.5,26.0],[-95.2,29.3],[-92.0,29.6],[-89.4,29.1],[-88.1,30.3],[-85.4,29.7],[-83.6,29.1],[-82.7,27.7],[-81.8,25.2],[-80.1,25.8],[-80.5,28.4],[-81.3,30.7],[-80.8,32.1],[-78.6,33.9],[-76.4,34.7],[-75.5,35.3],[-76.2,36.9],[-75.9,38.5],[-74.1,40.5],[-72.3,41.0],[-70.0,41.7],[-70.8,42.3],[-70.1,43.6],[-67.1,45.1],[-64.8,45.7],[-62.5,45.2],[-60.0,46.1],[-61.4,47.0],[-64.2,46.5],[-64.6,48.1],[-68.6,48.6],[-69.6,47.2],[-65.5,50.2],[-59.5,51.4],[-56.0,51.8],[-55.4,53.8],[-57.5,55.2],[-61.5,56.8],[-64.2,59.5],[-69.5,61.2],[-72.5,62.3],[-77.8,62.4],[-79.2,58.5],[-78.8,54.8],[-82.3,55.2],[-84.5,53.2],[-88.5,56.5],[-92.5,58.8],[-94.8,61.2],[-88.5,63.2],[-84.0,66.2],[-86.5,68.8],[-93.5,69.5],[-102.0,68.4],[-111.0,68.0],[-124.5,70.2],[-136.0,69.3],[-148.0,70.4],[-156.5,71.3],[-163.5,69.8],[-166.5,68.2],[-168.0,66.0]],
-      [[-179.0,51.8],[-172.0,52.8],[-166.0,54.0],[-166.5,54.6],[-172.5,53.3],[-179.0,52.3],[-179.0,51.8]],
-      [[-85.0,73.2],[-74.0,73.5],[-64.5,71.0],[-62.2,67.5],[-65.0,63.5],[-72.5,62.5],[-78.0,65.5],[-85.5,69.8],[-85.0,73.2]],
-      [[-118.0,72.2],[-106.0,73.0],[-100.5,71.5],[-104.5,69.0],[-114.5,69.2],[-118.0,72.2]],
-      [[-125.0,74.2],[-116.0,74.0],[-116.2,71.5],[-124.8,71.5],[-125.0,74.2]],
-      [[-95.5,75.5],[-80.5,75.6],[-81.5,74.5],[-95.0,74.6],[-95.5,75.5]],
-      [[-92.5,83.0],[-75.0,82.5],[-62.0,81.8],[-72.0,77.5],[-85.0,76.2],[-92.5,83.0]],
-      [[-115.0,32.0],[-114.2,28.5],[-111.8,25.0],[-110.0,23.0],[-111.5,23.2],[-113.5,26.8],[-115.0,32.0]],
-      [[-160.2,22.2],[-155.0,19.2],[-155.8,19.0],[-160.3,21.9],[-160.2,22.2]],
-      [[-91.5,-0.4],[-90.3,-0.7],[-90.6,-1.2],[-91.5,-0.9],[-91.5,-0.4]],
-      [[-52.0,60.0],[-44.0,60.2],[-37.5,65.5],[-29.0,68.5],[-21.5,71.5],[-18.5,76.8],[-24.0,81.5],[-42.0,83.2],[-62.0,80.0],[-68.5,76.2],[-58.0,72.0],[-53.5,66.0],[-52.0,60.0]],
-      [[-84.9,21.9],[-81.5,23.1],[-78.2,22.4],[-74.2,20.1],[-75.6,19.9],[-78.5,21.4],[-82.4,22.2],[-84.9,21.9]],
-      [[-78.4,17.8],[-76.2,17.8],[-76.8,18.5],[-78.4,18.2],[-78.4,17.8]],
-      [[-74.4,18.2],[-71.5,17.7],[-68.4,18.3],[-69.0,19.9],[-72.5,19.8],[-74.4,18.2]],
-      [[-67.3,17.9],[-65.6,18.0],[-65.8,18.5],[-67.2,18.5],[-67.3,17.9]],
-      [[-79.2,27.2],[-76.8,25.5],[-74.5,23.5],[-75.0,23.2],[-77.2,25.2],[-79.3,26.8],[-79.2,27.2]],
-      [[-62.8,17.4],[-61.0,15.5],[-61.2,13.2],[-61.8,12.0],[-62.2,14.5],[-62.8,17.4]],
       [[-78.0,9.0],[-75.5,10.8],[-72.0,12.2],[-68.5,11.5],[-62.0,10.5],[-59.5,8.2],[-55.0,6.0],[-51.2,3.2],[-49.8,0.2],[-44.5,-2.5],[-38.5,-4.5],[-35.0,-6.0],[-35.5,-9.5],[-38.8,-13.0],[-40.5,-18.0],[-42.0,-22.5],[-48.5,-27.5],[-53.2,-33.5],[-57.5,-36.0],[-62.2,-40.5],[-65.2,-43.5],[-66.5,-48.5],[-68.5,-54.8],[-71.5,-54.0],[-74.5,-51.0],[-75.4,-46.5],[-73.5,-41.5],[-71.6,-35.0],[-70.5,-27.0],[-70.3,-18.5],[-75.5,-15.0],[-78.0,-10.0],[-81.2,-5.0],[-79.8,1.2],[-78.0,9.0]],
-      [[-61.2,-51.4],[-57.8,-51.5],[-58.2,-52.3],[-61.0,-52.1],[-61.2,-51.4]],
       [[-5.8,50.0],[-3.5,50.3],[0.8,50.8],[1.7,51.3],[1.8,52.9],[0.5,54.5],[-1.5,55.2],[-2.0,57.2],[-3.2,58.6],[-5.6,58.3],[-6.2,56.5],[-4.8,54.8],[-5.8,50.0]],
-      [[-7.5,57.0],[-6.2,58.2],[-6.6,58.3],[-7.6,57.1],[-7.5,57.0]],
-      [[-3.3,58.9],[-1.0,60.6],[-1.4,60.8],[-3.5,59.1],[-3.3,58.9]],
-      [[-10.5,51.6],[-8.2,51.8],[-5.6,52.1],[-5.5,54.5],[-6.2,55.2],[-8.5,55.2],[-10.2,54.2],[-10.5,51.6]],
-      [[-24.5,64.0],[-18.5,63.5],[-13.5,64.3],[-14.2,66.4],[-19.5,66.2],[-23.8,65.6],[-24.5,64.0]],
-      [[10.5,77.0],[20.0,77.2],[25.5,78.8],[21.5,80.5],[12.5,79.8],[10.5,77.0]],
-      [[-31.2,39.4],[-28.4,38.5],[-25.1,37.7],[-25.8,37.4],[-28.6,38.2],[-31.3,39.0],[-31.2,39.4]],
-      [[-17.2,32.6],[-16.7,32.7],[-16.8,32.9],[-17.2,32.8],[-17.2,32.6]],
-      [[-18.0,27.7],[-15.5,28.0],[-13.5,28.8],[-13.8,29.2],[-15.8,28.3],[-18.1,28.0],[-18.0,27.7]],
       [[-9.5,37.0],[-9.2,40.2],[-9.2,42.5],[-8.5,43.7],[-4.2,43.4],[-1.8,43.4],[-4.8,47.8],[-4.8,48.6],[-1.8,48.7],[1.6,50.9],[3.8,51.3],[5.0,53.4],[8.2,54.5],[8.2,57.1],[10.6,57.7],[10.2,54.5],[12.2,54.3],[14.2,53.9],[18.6,54.6],[21.0,55.7],[24.4,59.5],[28.2,60.5],[25.5,60.2],[21.5,62.5],[24.5,65.5],[21.5,68.5],[17.5,69.6],[14.0,67.5],[10.5,63.8],[6.2,61.0],[5.2,59.0],[8.0,58.0],[10.8,59.2],[12.6,56.2],[13.5,55.4],[17.2,57.2],[17.8,60.5],[21.0,63.8],[26.0,66.0],[28.5,71.0],[37.0,68.8],[42.0,67.5],[50.0,68.2],[57.0,68.5],[60.0,55.0],[53.5,48.0],[48.0,46.2],[40.0,45.2],[36.5,45.2],[33.3,44.6],[31.5,46.4],[29.0,41.0],[26.0,40.0],[23.8,38.0],[22.9,36.8],[22.3,36.4],[21.2,37.6],[19.8,40.2],[17.8,41.8],[15.8,43.4],[13.6,45.6],[15.2,44.2],[17.5,40.5],[18.4,40.0],[16.5,38.0],[15.6,37.9],[14.2,40.8],[12.5,41.8],[9.2,44.2],[7.5,43.7],[5.4,43.2],[3.1,42.3],[0.5,40.5],[0.2,39.5],[-1.8,37.6],[-5.5,36.0],[-9.5,37.0]],
-      [[12.4,37.5],[14.2,36.7],[15.6,37.5],[15.2,38.2],[13.2,38.1],[12.4,37.5]],
-      [[8.1,39.0],[9.6,39.1],[9.8,40.8],[9.2,41.2],[8.2,40.8],[8.1,39.0]],
-      [[8.6,41.4],[9.4,41.5],[9.5,43.0],[8.7,42.8],[8.6,41.4]],
-      [[23.5,35.0],[25.0,35.0],[26.3,35.1],[26.1,35.6],[24.2,35.5],[23.5,35.0]],
-      [[32.3,34.6],[34.0,34.7],[34.6,35.1],[34.4,35.6],[32.8,35.5],[32.3,34.6]],
-      [[1.2,38.7],[2.8,39.3],[4.3,39.8],[4.0,40.0],[2.5,39.8],[1.3,39.0],[1.2,38.7]],
-      [[23.0,38.0],[24.6,38.8],[24.4,39.0],[22.9,38.2],[23.0,38.0]],
-      [[18.1,56.9],[18.7,56.9],[19.2,57.4],[18.9,57.9],[18.2,57.7],[18.1,56.9]],
-      [[14.7,55.0],[15.1,55.0],[15.1,55.3],[14.7,55.3],[14.7,55.0]],
       [[-17.2,14.7],[-15.5,17.5],[-13.0,21.0],[-11.0,28.0],[-6.0,35.9],[0.5,36.8],[3.0,36.8],[7.5,37.0],[10.0,37.2],[11.2,33.2],[15.0,32.5],[20.0,32.9],[25.0,31.5],[32.3,31.2],[34.2,28.2],[35.0,28.0],[38.5,21.5],[41.0,15.5],[43.3,11.6],[47.5,11.5],[51.3,11.8],[50.5,8.5],[49.0,5.0],[44.5,1.5],[41.0,-2.0],[40.5,-6.5],[40.2,-10.5],[36.5,-15.5],[35.0,-18.0],[35.4,-24.0],[32.8,-26.8],[31.0,-30.0],[28.0,-32.5],[26.0,-34.0],[21.5,-34.8],[18.3,-34.4],[16.2,-28.0],[14.2,-22.0],[12.0,-15.0],[12.2,-6.0],[9.2,0.5],[9.5,4.0],[5.5,4.5],[3.0,6.2],[-1.5,5.2],[-4.0,5.0],[-7.8,4.3],[-13.5,9.2],[-17.2,14.7]],
-      [[53.3,12.4],[54.5,12.5],[54.4,12.7],[53.4,12.6],[53.3,12.4]],
-      [[43.3,-25.2],[45.5,-25.1],[47.2,-25.0],[49.5,-19.0],[50.4,-15.2],[49.0,-12.0],[47.5,-13.5],[46.2,-15.8],[43.8,-21.0],[43.3,-25.2]],
-      [[55.3,-21.3],[57.8,-20.0],[57.5,-20.5],[55.6,-21.4],[55.3,-21.3]],
       [[27.0,41.0],[36.0,42.0],[41.5,42.0],[49.0,40.0],[53.5,37.2],[51.0,46.0],[60.0,55.0],[60.0,68.0],[75.0,72.0],[92.0,75.5],[105.0,76.5],[122.0,73.5],[135.0,71.5],[152.0,70.8],[165.0,68.0],[178.0,66.0],[170.0,62.5],[162.0,56.0],[156.5,51.0],[158.0,55.5],[160.5,59.0],[150.0,59.5],[142.0,59.0],[138.0,54.0],[140.5,45.0],[135.0,43.0],[131.0,42.0],[129.5,38.5],[129.2,35.0],[126.5,34.6],[126.2,37.5],[124.0,40.0],[121.0,39.5],[118.0,39.0],[122.0,37.0],[120.0,35.0],[122.0,31.0],[120.5,28.0],[119.0,25.0],[116.5,23.2],[114.2,22.2],[110.5,21.5],[109.0,21.2],[109.2,13.0],[107.0,10.5],[105.0,8.8],[103.5,10.5],[101.2,13.5],[102.5,6.2],[100.0,6.5],[103.8,1.3],[101.0,3.2],[98.0,8.0],[97.2,16.5],[94.5,16.0],[92.0,22.0],[88.0,22.0],[86.8,20.2],[85.0,19.0],[82.5,16.2],[80.2,13.0],[79.8,10.2],[77.5,8.1],[75.8,11.2],[73.0,15.0],[72.5,21.0],[69.5,22.5],[68.0,24.0],[62.0,25.0],[59.5,22.5],[56.5,27.0],[50.5,29.8],[48.0,29.0],[51.5,25.5],[55.5,24.2],[59.5,22.5],[54.0,17.0],[49.5,14.5],[45.0,12.8],[43.2,13.0],[39.0,21.0],[35.5,28.0],[35.2,33.5],[36.0,37.0],[32.0,36.5],[30.0,36.2],[27.0,38.0],[27.0,41.0]],
-      [[79.7,6.0],[81.8,7.0],[81.4,9.8],[80.0,9.5],[79.7,6.0]],
-      [[108.6,18.2],[111.0,18.5],[110.8,20.0],[108.7,19.8],[108.6,18.2]],
       [[130.2,31.2],[131.8,31.8],[132.0,33.2],[134.5,34.2],[135.8,33.5],[137.5,37.0],[139.8,35.2],[140.5,35.5],[141.6,41.2],[140.2,41.3],[139.5,38.0],[136.2,35.3],[133.5,35.5],[131.0,33.5],[130.2,31.2]],
-      [[140.0,42.0],[145.5,43.3],[144.6,45.2],[141.2,45.0],[140.0,42.0]],
-      [[120.1,22.0],[122.0,22.0],[121.9,25.2],[120.2,25.0],[120.1,22.0]],
-      [[119.8,14.5],[122.3,13.0],[122.2,18.4],[120.4,18.2],[119.8,14.5]],
-      [[123.0,7.0],[126.2,7.0],[126.0,9.8],[123.2,9.5],[123.0,7.0]],
-      [[144.6,13.2],[144.9,13.2],[144.9,13.6],[144.6,13.6],[144.6,13.2]],
-      [[95.3,5.5],[100.5,-1.5],[104.2,-5.8],[106.0,-5.8],[102.5,-2.5],[98.0,3.2],[95.3,5.5]],
-      [[105.5,-6.2],[114.4,-8.6],[114.2,-7.0],[110.5,-6.8],[106.0,-6.0],[105.5,-6.2]],
-      [[109.0,1.5],[114.0,4.5],[117.5,6.8],[118.5,1.0],[116.5,-3.5],[111.5,-3.0],[109.0,1.5]],
-      [[119.2,-5.2],[123.2,-4.0],[125.2,1.5],[122.5,0.5],[120.2,1.2],[119.2,-5.2]],
-      [[131.0,-1.0],[136.5,-3.0],[141.0,-2.8],[147.5,-8.0],[150.5,-10.5],[144.5,-9.5],[141.0,-9.2],[135.0,-5.0],[131.0,-1.0]],
       [[114.0,-22.0],[118.5,-20.5],[122.2,-18.0],[126.5,-14.5],[131.0,-12.2],[136.0,-12.2],[136.0,-15.0],[141.5,-17.5],[142.5,-10.8],[145.5,-15.5],[146.5,-19.0],[150.5,-22.5],[151.0,-24.0],[153.5,-28.0],[151.2,-33.8],[150.2,-37.5],[146.2,-39.0],[140.0,-38.0],[136.0,-35.0],[131.0,-32.0],[123.0,-34.0],[115.0,-34.0],[114.0,-28.0],[114.0,-22.0]],
-      [[145.0,-41.0],[148.3,-41.0],[147.2,-43.4],[145.2,-43.2],[145.0,-41.0]],
       [[173.0,-34.8],[175.5,-36.8],[178.2,-37.8],[175.0,-41.4],[174.0,-40.5],[173.0,-34.8]],
-      [[166.5,-46.4],[171.0,-46.2],[173.8,-41.2],[172.0,-41.5],[166.5,-46.4]],
-      [[-150.0,-17.4],[-149.2,-17.5],[-149.4,-17.8],[-150.0,-17.6],[-150.0,-17.4]],
-      [[-140.3,-8.8],[-139.0,-9.7],[-139.2,-9.9],[-140.4,-9.0],[-140.3,-8.8]],
-      [[-171.8,-14.2],[-170.5,-14.3],[-170.6,-14.4],[-171.8,-14.3],[-171.8,-14.2]],
-      [[177.2,-17.6],[179.8,-18.1],[178.0,-19.0],[177.2,-18.0],[177.2,-17.6]],
-      [[164.0,-20.2],[167.0,-22.2],[166.5,-22.5],[164.2,-20.6],[164.0,-20.2]],
-      [[-180,-72],[-150,-75],[-115,-74],[-75,-71],[-60,-65],[-40,-76],[-10,-70],[25,-70],[60,-68],[95,-66],[130,-66],[165,-72],[180,-74],[180,-78],[-180,-78]]
-    ];
-
-    const WATER_POLYGONS = [
-      [[-92.0,47.0],[-84.8,46.4],[-84.5,48.2],[-89.5,48.9],[-92.0,47.0]],
-      [[-88.0,45.6],[-85.0,45.6],[-85.5,42.5],[-87.8,42.2],[-88.0,45.6]],
-      [[-84.5,45.6],[-79.8,45.6],[-82.5,43.2],[-84.5,45.6]],
-      [[-83.2,41.8],[-78.9,42.8],[-79.5,41.5],[-83.2,41.8]],
-      [[-79.6,43.3],[-76.3,43.5],[-76.6,44.2],[-79.6,43.8],[-79.6,43.3]],
-      [[47.0,46.2],[50.2,45.0],[54.0,41.0],[53.0,37.2],[49.0,38.5],[48.2,42.0],[47.0,46.2]],
-      [[27.8,42.2],[33.5,44.6],[41.5,42.0],[39.0,41.0],[32.0,41.0],[27.8,42.2]],
-      [[33.0,28.0],[35.0,27.5],[42.5,14.0],[43.3,12.8],[41.0,15.5],[35.0,26.0],[33.0,28.0]],
-      [[48.5,29.8],[50.5,29.2],[56.2,26.2],[55.5,25.5],[49.5,28.5],[48.5,29.8]]
-    ];
-
-    const MOUNTAIN_RIDGES = [
-      [[-115,58],[-114,50],[-111,43],[-106,37]],
-      [[-70,-15],[-70,-28],[-71,-42]],
-      [[6,46],[10,47],[14,47]],
-      [[70,36],[80,34],[88,28],[96,30]]
+      [[166.5,-46.4],[171.0,-46.2],[173.8,-41.2],[172.0,-41.5],[166.5,-46.4]]
     ];
 
     function project(lon, lat, w, h) {
@@ -918,28 +707,6 @@
       ctx.fillStyle = oceanGrad;
       ctx.fillRect(0, 0, w, h);
 
-      for (let hr = 1; hr < 24; hr++) {
-        const x = (hr / 24) * w;
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      [66.5, 45, 23.5, 0, -23.5, -45, -66.5].forEach(lat => {
-        const [, y] = project(0, lat, w, h);
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        const isSpecial = lat === 0 || Math.abs(lat) === 66.5;
-        ctx.strokeStyle = lat === 0 ? "rgba(255, 255, 255, 0.16)" :
-                          isSpecial ? "rgba(120, 175, 255, 0.14)" :
-                          "rgba(255, 255, 255, 0.045)";
-        ctx.lineWidth = isSpecial ? 1 : 0.8;
-        ctx.stroke();
-      });
-
       ctx.fillStyle = "#5c6576";
       ctx.strokeStyle = "#818ca1";
       ctx.lineWidth = 0.85;
@@ -952,34 +719,6 @@
         });
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
-      });
-
-      ctx.fillStyle = "#1a212c";
-      ctx.strokeStyle = "#768195";
-      ctx.lineWidth = 0.6;
-      WATER_POLYGONS.forEach(poly => {
-        ctx.beginPath();
-        poly.forEach(([lon, lat], idx) => {
-          const [x, y] = project(lon, lat, w, h);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
-
-      ctx.strokeStyle = "rgba(225, 232, 245, 0.24)";
-      ctx.lineWidth = 1.35;
-      ctx.lineCap = "round";
-      MOUNTAIN_RIDGES.forEach(ridge => {
-        ctx.beginPath();
-        ridge.forEach(([lon, lat], idx) => {
-          const [x, y] = project(lon, lat, w, h);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
         ctx.stroke();
       });
 
@@ -1004,17 +743,8 @@
       termPts.forEach(([px, py]) => ctx.lineTo(px, py));
       ctx.lineTo(w, northNight ? 0 : h);
       ctx.closePath();
-      ctx.fillStyle = "rgba(7, 9, 14, 0.5)";
+      ctx.fillStyle = "rgba(7, 9, 14, 0.48)";
       ctx.fill();
-
-      ctx.beginPath();
-      termPts.forEach(([px, py], idx) => {
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.strokeStyle = "rgba(255, 178, 92, 0.28)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
 
       ctx.restore();
     }
@@ -1049,7 +779,6 @@
             const dy = b.by - a.by;
             const overlapX = boxW - Math.abs(dx);
             const overlapY = boxH - Math.abs(dy);
-
             if (overlapX > 0 && overlapY > 0) {
               if (overlapX < overlapY) {
                 const push = (overlapX / 2) + 2;
@@ -1101,7 +830,7 @@
           }).format(now);
         } catch (_) {}
 
-        const wData = weatherMap[city.id] || { tempC: 18, windKmh: 10, isDay: true, code: 0 };
+        const wData = weatherMap[city.id] || { tempC: 18, windKmh: 10, isDay: true, code: 2 };
         const dayBySun = isCityDaytime(now, wData, city);
 
         const sample = conditionTestIndex >= 0
@@ -1112,14 +841,14 @@
         const activeTempC = sample ? sample.tempC : wData.tempC;
         const activeWindKmh = sample ? sample.windKmh : wData.windKmh;
 
-        const condition = weatherCodeToCondition(activeCode, dayBySun, activeTempC, activeWindKmh);
-        const file = getBubbaIconFile(condition, dayBySun);
+        const condition = resolveWeatherCondition(activeCode, dayBySun, activeTempC, activeWindKmh);
+        const file = resolveConditionIcon(condition, dayBySun);
 
         const badge = document.createElement("div");
         badge.className = "weather-badge";
         badge.style.left = `${bx.toFixed(1)}px`;
         badge.style.top = `${by.toFixed(1)}px`;
-        badge.title = `${city.name} · ${condition} (${dayBySun ? "Day" : "Night"})`;
+        badge.title = `${city.name} · ${condition} (code ${activeCode}, ${dayBySun ? "Day" : "Night"})`;
         badge.innerHTML = `
           <div class="weather-badge-text">
             <span class="weather-badge-city">${city.name}</span>
@@ -1179,7 +908,7 @@
     }
 
     function saveOrderAndRender() {
-      localStorage.setItem("wc_global_ids_v4", JSON.stringify(selectedIds));
+      localStorage.setItem("wc_selected_ids_v2", JSON.stringify(selectedIds));
       renderDials();
     }
 
@@ -1202,9 +931,7 @@
         const city = CITIES.find(c => c.id === id);
         if (!city) return;
 
-        const isDaytime = isCityDaytime(now, weatherMap[city.id], city);
-        const isNight = !isDaytime;
-
+        const isNight = !isCityDaytime(now, weatherMap[city.id], city);
         const card = document.createElement("div");
         card.className = "dial-card";
         card.dataset.id = city.id;
@@ -1226,23 +953,15 @@
           draggedId = city.id;
           card.classList.add("dragging");
         });
-
         card.addEventListener("dragend", () => {
           draggedId = null;
           document.querySelectorAll(".dial-card").forEach(el => el.classList.remove("dragging", "drag-over"));
         });
-
         card.addEventListener("dragover", e => {
           e.preventDefault();
-          if (draggedId && draggedId !== city.id) {
-            card.classList.add("drag-over");
-          }
+          if (draggedId && draggedId !== city.id) card.classList.add("drag-over");
         });
-
-        card.addEventListener("dragleave", () => {
-          card.classList.remove("drag-over");
-        });
-
+        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
         card.addEventListener("drop", e => {
           e.preventDefault();
           card.classList.remove("drag-over");
@@ -1276,13 +995,13 @@
         let h = 12, m = 0;
         try {
           const parts = new Intl.DateTimeFormat("en-US", {
-            timeZone: city.tz, hour: "numeric", minute: "numeric", hour12: false
+            timeZone: city.tz, hour: "numeric", minute: "2-digit", hour12: false
           }).formatToParts(now);
           h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
           m = parseInt(parts.find(p => p.type === "minute").value, 10);
         } catch (_) {}
-        const shouldNight = !isCityDaytime(now, weatherMap[city.id], city);
 
+        const shouldNight = !isCityDaytime(now, weatherMap[city.id], city);
         if (String(shouldNight) !== card.dataset.night) {
           renderDials();
           return;
@@ -1298,7 +1017,7 @@
 
     window.dropCity = id => {
       selectedIds = selectedIds.filter(x => x !== id);
-      localStorage.setItem("wc_global_ids_v4", JSON.stringify(selectedIds));
+      localStorage.setItem("wc_selected_ids_v2", JSON.stringify(selectedIds));
       renderDials();
       if (document.getElementById("city-strip-bar").classList.contains("open")) {
         handleSearch(document.getElementById("city-search").value);
@@ -1324,18 +1043,18 @@
 
       if (!CITIES.some(c => c.id === target.id)) {
         CITIES.push(target);
-        const savedCustoms = JSON.parse(localStorage.getItem("wc_custom_cities_v1") || "[]");
+        const savedCustoms = JSON.parse(localStorage.getItem("wc_custom_cities_v2") || "[]");
         savedCustoms.push(target);
-        localStorage.setItem("wc_custom_cities_v1", JSON.stringify(savedCustoms));
+        localStorage.setItem("wc_custom_cities_v2", JSON.stringify(savedCustoms));
       }
 
       if (!selectedIds.includes(target.id)) {
         selectedIds.push(target.id);
-        localStorage.setItem("wc_global_ids_v4", JSON.stringify(selectedIds));
+        localStorage.setItem("wc_selected_ids_v2", JSON.stringify(selectedIds));
       }
 
       renderDials();
-      fetchAllWeather();
+      loadWeatherCodes();
       handleSearch(searchInput.value);
     }
 
@@ -1428,9 +1147,7 @@
     const condBtn = document.getElementById("cond-cycle");
     condBtn.onclick = function() {
       conditionTestIndex++;
-      if (conditionTestIndex >= BUBBA_CONDITIONS.length) {
-        conditionTestIndex = -1;
-      }
+      if (conditionTestIndex >= BUBBA_CONDITIONS.length) conditionTestIndex = -1;
       if (conditionTestIndex === -1) {
         this.textContent = "Live Conds";
         this.classList.remove("active");
@@ -1444,7 +1161,7 @@
 
     document.getElementById("unit-toggle").onclick = function() {
       useFahrenheit = !useFahrenheit;
-      localStorage.setItem("wc_use_f", JSON.stringify(useFahrenheit));
+      localStorage.setItem("wc_use_f_v2", JSON.stringify(useFahrenheit));
       this.textContent = useFahrenheit ? "°F" : "°C";
       drawMapAndPins();
     };
@@ -1453,10 +1170,10 @@
     window.addEventListener("resize", drawMapAndPins);
 
     renderDials();
-    fetchAllWeather();
+    loadWeatherCodes();
     requestAnimationFrame(animateHands);
     setInterval(drawMapAndPins, 60000);
-    setInterval(fetchAllWeather, 600000);
+    setInterval(loadWeatherCodes, 600000);
   </script>
 </body>
 </html>
